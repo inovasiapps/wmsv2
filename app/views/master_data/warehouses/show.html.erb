@@ -1,0 +1,26 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @warehouse.name,
+                 subtitle: "Warehouse code: #{@warehouse.code}",
+                 badges: [
+                   content_tag(:span, @warehouse.warehouse_type.humanize, class: "badge badge-soft-info fs-xxs"),
+                   content_tag(:span, @warehouse.status.humanize, class: "badge badge-soft-#{@warehouse.active? ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_master_data_warehouse_path(@warehouse),
+                 back_path: master_data_warehouses_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "Warehouse Code", value: @warehouse.code },
+                     { label: "Type", value: @warehouse.warehouse_type.humanize },
+                     { label: "Status", value: @warehouse.status.humanize },
+                     { label: "Address", value: @warehouse.address.presence || "-", col: "col-12" }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

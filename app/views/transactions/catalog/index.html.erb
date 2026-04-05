@@ -1,0 +1,67 @@
+<%= render "layouts/partials/page_title", subtitle: page_subtitle, title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light index-toolbar">
+        <div class="app-search index-toolbar-search">
+          <input class="form-control form-control-sm" data-table-search="" placeholder="Search <%= resource_label.downcase %>" type="search" style="width: 320px;" />
+          <i class="ti ti-search app-search-icon text-muted"></i>
+        </div>
+
+        <div class="index-toolbar-actions">
+          <%= link_to new_resource_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-plus me-1"></i>
+            Add <%= resource_label %>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="text-center" style="width: 72px;">No</th>
+              <% index_columns.each do |column| %>
+                <th><%= column[:label] %></th>
+              <% end %>
+              <th class="text-center" style="width: 1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @records.each_with_index do |record, index| %>
+              <tr>
+                <td class="text-center"><%= index + 1 %></td>
+                <% index_columns.each do |column| %>
+                  <td>
+                    <% value = field_value(record, column) %>
+                    <% if column == index_columns.first %>
+                      <%= link_to value.presence || "-", resource_path(record), class: "fw-semibold link-reset" %>
+                    <% else %>
+                      <%= value.presence || "-" %>
+                    <% end %>
+                  </td>
+                <% end %>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <%= link_to resource_path(record), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-eye fs-lg"></i>
+                    <% end %>
+                    <%= link_to edit_resource_path(record), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-edit fs-lg"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            <% if @records.empty? %>
+              <tr>
+                <td colspan="<%= index_columns.size + 2 %>" class="text-center text-muted py-4">No <%= resource_label.downcase.pluralize %> found.</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

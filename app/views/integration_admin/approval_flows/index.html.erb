@@ -1,0 +1,62 @@
+<%= render "layouts/partials/page_title", subtitle: @page_subtitle, title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light index-toolbar">
+        <div class="app-search index-toolbar-search">
+          <input class="form-control form-control-sm" data-table-search="" placeholder="Search approval matrix" type="search" style="width: 320px;" />
+          <i class="ti ti-search app-search-icon text-muted"></i>
+        </div>
+
+        <div class="index-toolbar-actions">
+          <%= link_to new_integration_admin_approval_flow_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-plus me-1"></i>
+            Add Approval Matrix
+          <% end %>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="text-center" style="width: 72px;">No</th>
+              <th>Module</th>
+              <th>Document Type</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th class="text-center" style="width: 1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @approval_flows.each_with_index do |approval_flow, index| %>
+              <tr>
+                <td class="text-center"><%= index + 1 %></td>
+                <td><%= approval_flow.module_code.presence || "-" %></td>
+                <td><%= approval_flow.document_type.presence || "-" %></td>
+                <td><%= link_to approval_flow.name.presence || "-", integration_admin_approval_flow_path(approval_flow), class: "fw-semibold link-reset" %></td>
+                <td><%= approval_flow.active? ? "Active" : "Inactive" %></td>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <%= link_to integration_admin_approval_flow_path(approval_flow), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-eye fs-lg"></i>
+                    <% end %>
+                    <%= link_to edit_integration_admin_approval_flow_path(approval_flow), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-edit fs-lg"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            <% if @approval_flows.empty? %>
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">No approval matrices found.</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

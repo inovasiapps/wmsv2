@@ -1,0 +1,164 @@
+<%= render "layouts/partials/page_title", subtitle: t("admin.roles.subtitle"), title: t("admin.roles.title") %>
+
+<div class="row">
+  <div class="col-12">
+    <%= form_with url: bulk_destroy_settings_roles_path, method: :delete, local: true do %>
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light d-flex index-toolbar">
+        <div class="index-toolbar-start">
+          <div class="app-search index-toolbar-search">
+            <input class="form-control form-control-sm" data-table-search="" placeholder="<%= t('admin.roles.search_roles') %>" type="search" style="width: 200px;" />
+            <i class="ti ti-search app-search-icon text-muted"></i>
+          </div>
+          <button class="btn btn-danger btn-sm d-none" id="roles-bulk-delete" type="button"><%= t("common.delete") %></button>
+        </div>
+        <div class="index-toolbar-actions">
+          <%= link_to new_settings_role_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-plus me-1"></i>
+            <%= t("admin.roles.add_role") %>
+          <% end %>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="ps-3" style="width: 1%">
+                <input class="form-check-input form-check-input-light fs-14 mt-0" data-table-select-all="" type="checkbox" />
+              </th>
+              <th class="text-center" data-table-sort="" style="width: 72px; white-space: nowrap;">No</th>
+              <th data-table-sort=""><%= t("admin.roles.role_name") %></th>
+              <th data-table-sort=""><%= t("admin.roles.description") %></th>
+              <th data-table-sort=""><%= t("admin.roles.users") %></th>
+              <th class="text-center" style="width: 1%"><%= t("common.actions") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @roles.each_with_index do |role, index| %>
+              <tr>
+                <td class="ps-3">
+                  <input class="form-check-input form-check-input-light fs-14 mt-0" type="checkbox" name="role_ids[]" value="<%= role.id %>" />
+                </td>
+                <td class="text-center"><%= index + 1 %></td>
+                <td>
+                  <h5 class="fs-base mb-0">
+                    <%= link_to role.name, settings_role_path(role), class: "link-reset" %>
+                  </h5>
+                  <p class="text-muted fs-xs mb-0"><%= t("admin.roles.updated_at_label") %>: <%= role.updated_at.strftime("%d %b, %Y") %></p>
+                </td>
+                <td class="text-muted"><%= role.description.presence || t("admin.roles.empty_value") %></td>
+                <td>
+                  <span class="badge badge-soft-primary fs-xxs"><%= t("admin.roles.users_count_badge", count: role.users.count) %></span>
+                </td>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <%= link_to settings_role_path(role), class: 'btn btn-default btn-icon btn-sm' do %>
+                      <i class="ti ti-eye fs-lg"></i>
+                    <% end %>
+                    <%= link_to edit_settings_role_path(role), class: 'btn btn-default btn-icon btn-sm' do %>
+                      <i class="ti ti-edit fs-lg"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer border-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="me-2 fw-semibold"><%= t("common.rows") %>:</span>
+          <select class="form-select form-select-sm" data-table-set-rows-per-page="" style="width: auto;">
+            <option value="5">5</option>
+            <option selected value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <div data-table-pagination-info=""></div>
+        <div data-table-pagination=""></div>
+      </div>
+    </div>
+    <% end %>
+  </div>
+</div>
+
+<div aria-hidden="true" class="modal fade" id="roles-bulk-delete-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><%= t("common.confirm_delete") %></h5>
+        <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0"><%= t("admin.roles.delete_selected_roles") %></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" data-bs-dismiss="modal" type="button"><%= t("common.cancel") %></button>
+        <button class="btn btn-danger" id="roles-bulk-confirm" type="button"><%= t("common.delete") %></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% content_for :scripts do %>
+  <script>
+    (() => {
+    const initRolesBulkDelete = (tries = 10) => {
+      const bulkDeleteButton = document.getElementById("roles-bulk-delete")
+      const bulkModalEl = document.getElementById("roles-bulk-delete-modal")
+      const bulkConfirmButton = document.getElementById("roles-bulk-confirm")
+      const bulkForm = document.querySelector('form[action$="settings/roles/bulk_destroy"]')
+      const selectAll = document.querySelector('[data-table-select-all]')
+
+      const updateBulkButton = () => {
+        if (!bulkDeleteButton) return
+        const anyChecked = Array.from(document.querySelectorAll('input[name="role_ids[]"]'))
+          .some((cb) => cb.checked)
+        bulkDeleteButton.classList.toggle("d-none", !anyChecked)
+      }
+
+      document.querySelectorAll('input[name="role_ids[]"]').forEach((cb) => {
+        cb.addEventListener("change", updateBulkButton)
+      })
+      if (selectAll) {
+        selectAll.addEventListener("change", () => {
+          const checked = selectAll.checked
+          document.querySelectorAll('input[name="role_ids[]"]').forEach((cb) => {
+            cb.checked = checked
+          })
+          updateBulkButton()
+        })
+      }
+      updateBulkButton()
+
+      if (bulkDeleteButton && bulkModalEl && bulkConfirmButton && bulkForm) {
+        if (!window.bootstrap?.Modal) {
+          if (tries > 0) setTimeout(() => initRolesBulkDelete(tries - 1), 50)
+          return
+        }
+        const bulkModal = new window.bootstrap.Modal(bulkModalEl)
+        bulkDeleteButton.addEventListener("click", () => {
+          bulkModal.show()
+        })
+        bulkConfirmButton.addEventListener("click", () => {
+          if (document.activeElement) {
+            document.activeElement.blur()
+          }
+          bulkModal.hide()
+          if (typeof bulkForm.requestSubmit === "function") {
+            bulkForm.requestSubmit()
+          } else {
+            bulkForm.submit()
+          }
+        })
+      }
+    }
+
+    document.addEventListener("turbo:load", initRolesBulkDelete)
+    if (!window.Turbo || !window.Turbo.session?.drive) {
+      document.addEventListener("DOMContentLoaded", initRolesBulkDelete)
+    }
+    })()
+  </script>
+<% end %>

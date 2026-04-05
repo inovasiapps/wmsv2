@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="light">
+    <title><%= @pdf_title || "Asset Tag" %></title>
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+
+      html, body {
+        font-family: Helvetica, Arial, sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 11px;
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .page {
+        width: 100%;
+      }
+
+      .tag-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6mm;
+      }
+
+      .asset-tag-card {
+        width: 84mm;
+        min-height: 116mm;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        box-sizing: border-box;
+        display: inline-block;
+        vertical-align: top;
+      }
+
+      .tag-topbar {
+        background: linear-gradient(135deg, #0f4c81 0%, #1d6fa5 100%);
+        color: #ffffff;
+        padding: 4mm 5mm 3.5mm;
+      }
+
+      .tag-brand {
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        opacity: 0.92;
+        margin: 0 0 1mm;
+      }
+
+      .tag-top-title {
+        font-size: 12px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .tag-top-subtitle {
+        font-size: 7.5px;
+        margin: 1mm 0 0;
+        opacity: 0.9;
+      }
+
+      .tag-content {
+        padding: 4.5mm 5mm 5mm;
+        box-sizing: border-box;
+      }
+
+      .tag-heading {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+        margin: 0 0 4mm;
+      }
+
+      .tag-qr-wrap {
+        border: 1px solid #dbe5ef;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+        padding: 3.5mm 3.5mm 3mm;
+        text-align: center;
+        margin-bottom: 4mm;
+      }
+
+      .tag-qr {
+        width: 42mm;
+        height: 42mm;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 1.6mm;
+        box-sizing: border-box;
+        background: #fff;
+        margin: 0 auto 2.5mm;
+      }
+
+      .tag-qr svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .tag-scan-text {
+        font-size: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #64748b;
+        margin: 0 0 1mm;
+      }
+
+      .tag-scan-highlight {
+        font-size: 9px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+      }
+
+      .tag-meta {
+        margin-top: 1mm;
+      }
+
+      .tag-meta-row {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 2mm 2.6mm;
+        margin-bottom: 1.8mm;
+      }
+
+      .tag-label {
+        font-size: 8px;
+        text-transform: uppercase;
+        color: #64748b;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.8mm;
+      }
+
+      .tag-value {
+        font-size: 9px;
+        font-weight: 600;
+        word-break: break-word;
+      }
+
+      .tag-footer {
+        margin-top: 2mm;
+        font-size: 8px;
+        color: #64748b;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page"><%= yield %></div>
+  </body>
+</html>

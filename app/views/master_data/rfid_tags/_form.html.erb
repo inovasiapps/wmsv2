@@ -1,0 +1,54 @@
+<%= form_with model: [:master_data, rfid_tag], class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+      <% if rfid_tag.errors.any? %>
+        <div class="alert alert-danger">
+          <strong>Please fix the following:</strong>
+          <ul class="mb-0 mt-2">
+            <% rfid_tag.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= form.label :epc_code, class: "form-label" %>
+          <%= form.text_field :epc_code, class: "form-control form-control-sm", placeholder: "EPC-0001" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :tag_code, class: "form-label" %>
+          <%= form.text_field :tag_code, class: "form-control form-control-sm", placeholder: "TAG-0001" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :tag_type, class: "form-label" %>
+          <%= form.select :tag_type, RfidTag::TAG_TYPES.map { |item| [item.humanize, item] }, {}, class: "form-select form-select-sm" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :status, class: "form-label" %>
+          <%= form.select :status, RfidTag::STATUSES.map { |item| [item.humanize, item] }, {}, class: "form-select form-select-sm" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :activated_at, class: "form-label" %>
+          <%= form.datetime_local_field :activated_at, class: "form-control form-control-sm" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :deactivated_at, class: "form-label" %>
+          <%= form.datetime_local_field :deactivated_at, class: "form-control form-control-sm" %>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <%= link_to master_data_rfid_tags_path, class: "btn btn-light btn-sm me-2" do %>
+          <i class="ti ti-arrow-left me-1"></i>
+          Cancel
+        <% end %>
+        <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+          <i class="ti ti-device-floppy me-1"></i>
+          Save Tag
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

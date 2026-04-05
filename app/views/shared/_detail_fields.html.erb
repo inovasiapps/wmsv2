@@ -1,0 +1,12 @@
+<div class="table-responsive">
+  <table class="table align-middle detail-table mb-0">
+    <tbody>
+      <% fields.each do |field| %>
+        <tr>
+          <th><%= field[:label] %></th>
+          <td><%= field[:value].presence || "-" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

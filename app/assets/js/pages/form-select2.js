@@ -1,0 +1,10 @@
+/**
+ * Template Name: Paces - Admin & Dashboard Template
+ * By (Author): Coderthemes
+ * Module/App (File Name): Form Select2
+ * Version: 0.0.1
+ */
+
+if (jQuery().select2) {
+    $('[data-toggle="select2"]').select2()
+}

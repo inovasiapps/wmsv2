@@ -1,0 +1,25 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @vehicle_color.name,
+                 subtitle: "Color code: #{@vehicle_color.code}",
+                 badges: [
+                   content_tag(:span, @vehicle_color.active? ? "Active" : "Inactive", class: "badge badge-soft-#{@vehicle_color.active? ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_master_data_vehicle_color_path(@vehicle_color),
+                 back_path: master_data_vehicle_colors_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "Color Code", value: @vehicle_color.code },
+                     { label: "Color Name", value: @vehicle_color.name },
+                     { label: "Color Hex", value: @vehicle_color.color_hex.presence || "-" },
+                     { label: "Status", value: @vehicle_color.active? ? "Active" : "Inactive" }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header border-light d-flex justify-content-between align-items-center">
+        <div>
+          <h4 class="mb-1">Reason Code Detail</h4>
+          <p class="text-muted mb-0">Reference information for reason code.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <%= link_to edit_master_data_reason_code_path(@reason_code), class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-edit me-1"></i>
+            Edit
+          <% end %>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Module</div><div class="fw-semibold"><%= @reason_code.module_code.presence || @reason_code.module.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Code</div><div class="fw-semibold"><%= @reason_code.code.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Name</div><div class="fw-semibold"><%= @reason_code.name.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Reason Type</div><div class="fw-semibold"><%= @reason_code.reason_type.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Status</div><div class="fw-semibold"><%= @reason_code.active? ? "Active" : "Inactive" %></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

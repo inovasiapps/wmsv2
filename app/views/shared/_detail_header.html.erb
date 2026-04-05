@@ -1,0 +1,19 @@
+<div class="card-header detail-hero">
+  <div class="detail-hero-copy">
+    <h4 class="detail-title"><%= title %></h4>
+  </div>
+
+  <div class="detail-actions">
+    <% if local_assigns[:edit_path].present? %>
+      <%= link_to edit_path, class: "btn btn-light btn-sm" do %>
+        <i class="ti ti-pencil me-1"></i>
+        <%= local_assigns.fetch(:edit_label, t("common.edit", default: "Edit")) %>
+      <% end %>
+    <% end %>
+
+    <%= link_to back_path, class: "btn btn-primary btn-sm" do %>
+      <i class="ti ti-arrow-left me-1"></i>
+      <%= local_assigns.fetch(:back_label, t("common.back", default: "Back")) %>
+    <% end %>
+  </div>
+</div>

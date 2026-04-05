@@ -1,0 +1,631 @@
+<script>
+  (() => {
+    const selectSelector = "select.form-select, select.form-select-sm, select.form-control";
+    const normalizeScope = (scope) => {
+      if (!scope) return document;
+      if (scope.jquery) return scope[0] || document;
+      if (scope instanceof Element || scope === document) return scope;
+      return document;
+    };
+
+    const shouldEnhanceSelect = (element) => {
+      if (!element || element.dataset.nativeSelect === "true") return false;
+      if (element.hasAttribute("data-table-set-rows-per-page")) return false;
+      if (element.closest("[data-native-select-group='true']")) return false;
+      if (element.disabled) return false;
+      if (element.dataset.tomSelectInitialized === "true") return false;
+
+      return true;
+    };
+
+    const buildConfig = (element) => {
+      const hasBlankOption = Array.from(element.options).some((option) => option.value === "");
+      const placeholderOption = Array.from(element.options).find((option) => option.value === "");
+
+      return {
+        plugins: element.multiple ? ["remove_button"] : [],
+        create: false,
+        maxOptions: 500,
+        allowEmptyOption: hasBlankOption,
+        hidePlaceholder: true,
+        placeholder: element.dataset.placeholder || placeholderOption?.text || "",
+        closeAfterSelect: !element.multiple,
+        sortField: [{ field: "$order" }],
+        dropdownParent: "body",
+        render: {
+          no_results: function(data, escape) {
+            return '<div class="no-results">Tidak ada hasil untuk "' + escape(data.input) + '"</div>';
+          }
+        },
+        onItemAdd: function() {
+          if (!element.multiple) {
+            this.blur();
+          }
+        }
+      };
+    };
+
+    const destroyEnhancedSelects = (scope = document) => {
+      if (!window.TomSelect) return;
+
+      const root = normalizeScope(scope);
+      const elements = root.matches?.(selectSelector) ? [root] : Array.from(root.querySelectorAll(selectSelector));
+
+      elements.forEach((element) => {
+        if (element.tomselect) {
+          element.tomselect.destroy();
+        }
+        delete element.dataset.tomSelectInitialized;
+      });
+    };
+
+    const initializeEnhancedSelects = (scope = document) => {
+      if (!window.TomSelect) return;
+
+      const root = normalizeScope(scope);
+      const elements = root.matches?.(selectSelector) ? [root] : Array.from(root.querySelectorAll(selectSelector));
+
+      elements.forEach((element) => {
+        if (!shouldEnhanceSelect(element)) return;
+
+        if (element.tomselect) {
+          element.tomselect.destroy();
+        }
+
+        new window.TomSelect(element, buildConfig(element));
+        element.dataset.tomSelectInitialized = "true";
+      });
+    };
+
+    const initializeRequestSubcategoryFilters = (scope = document) => {
+      const root = normalizeScope(scope);
+      root.querySelectorAll("[data-request-subcategory-scope='true']").forEach((wrapper) => {
+        const categorySelect = wrapper.querySelector("[data-request-category-filter='true']");
+        const subcategorySelect = wrapper.querySelector("[data-request-subcategory-filter='true']");
+        if (!categorySelect || !subcategorySelect) return;
+
+        const items = JSON.parse(wrapper.dataset.requestSubcategoryItems || "[]");
+        const placeholder = subcategorySelect.dataset.placeholder || "";
+        const initialSelectedValue = wrapper.dataset.requestSubcategorySelected || "";
+
+        const applyFilter = () => {
+          const selectedCategoryId = categorySelect.value;
+          const selectedValue = subcategorySelect.value || initialSelectedValue;
+          const filteredItems = items.filter((item) => String(item.request_category_id) === String(selectedCategoryId));
+
+          if (subcategorySelect.tomselect) {
+            subcategorySelect.tomselect.destroy();
+            delete subcategorySelect.dataset.tomSelectInitialized;
+          }
+
+          subcategorySelect.innerHTML = "";
+          subcategorySelect.append(new Option(placeholder, ""));
+
+          filteredItems.forEach((item) => {
+            subcategorySelect.append(new Option(item.name, item.id));
+          });
+
+          const hasSelectedValue = filteredItems.some((item) => String(item.id) === String(selectedValue));
+          subcategorySelect.value = hasSelectedValue ? String(selectedValue) : "";
+
+          initializeEnhancedSelects(subcategorySelect);
+          wrapper.dataset.requestSubcategorySelected = "";
+        };
+
+        if (categorySelect._requestSubcategoryFilterHandler) {
+          categorySelect.removeEventListener("change", categorySelect._requestSubcategoryFilterHandler);
+        }
+
+        categorySelect._requestSubcategoryFilterHandler = applyFilter;
+        categorySelect.addEventListener("change", applyFilter);
+        applyFilter();
+      });
+    };
+
+    const initializeInspectionTemplateItems = (scope = document) => {
+      const root = normalizeScope(scope);
+      root.querySelectorAll("[data-inspection-template-scope='true']").forEach((wrapper) => {
+        const templateSelect = wrapper.querySelector("#inspection_log_checklist_template_id");
+        const body = wrapper.querySelector("[data-inspection-items-body]");
+        const emptyState = wrapper.querySelector("[data-inspection-empty]");
+        const countBadge = wrapper.querySelector("[data-inspection-item-count]");
+        if (!templateSelect || !body || !emptyState || !countBadge) return;
+
+        const templates = JSON.parse(wrapper.dataset.inspectionTemplateItems || "[]");
+        const resultPlaceholder = wrapper.dataset.resultPlaceholder || "Enter result";
+        const resultNotesPlaceholder = wrapper.dataset.resultNotesPlaceholder || "Optional result notes";
+
+        const buildRows = () => {
+          if (body.querySelector("input[type='hidden'][name*='[checklist_template_item_id]']")) {
+            countBadge.textContent = String(body.querySelectorAll("tr").length);
+            emptyState.classList.toggle("d-none", body.querySelectorAll("tr").length > 0);
+            return;
+          }
+
+          const selectedTemplateId = templateSelect.value;
+          const selectedTemplate = templates.find((template) => String(template.id) === String(selectedTemplateId));
+          body.innerHTML = "";
+
+          if (!selectedTemplate) {
+            countBadge.textContent = "0";
+            emptyState.classList.remove("d-none");
+            return;
+          }
+
+          selectedTemplate.items.forEach((item, index) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td>
+                <input type="hidden" name="inspection_log[inspection_log_items_attributes][${index}][checklist_template_item_id]" value="${item.id}">
+                ${item.item_no}
+              </td>
+              <td class="fw-semibold">${item.item_name}</td>
+              <td>${item.item_type_label || item.item_type}</td>
+              <td>${item.standard_value || "-"}</td>
+              <td><input class="form-control form-control-sm" type="text" name="inspection_log[inspection_log_items_attributes][${index}][result_value]" placeholder="${resultPlaceholder}"></td>
+              <td><input class="form-control form-control-sm" type="text" name="inspection_log[inspection_log_items_attributes][${index}][result_notes]" placeholder="${resultNotesPlaceholder}"></td>
+            `;
+            body.append(row);
+          });
+
+          countBadge.textContent = String(selectedTemplate.items.length);
+          emptyState.classList.toggle("d-none", selectedTemplate.items.length > 0);
+        };
+
+        if (templateSelect._inspectionTemplateHandler) {
+          templateSelect.removeEventListener("change", templateSelect._inspectionTemplateHandler);
+        }
+
+        templateSelect._inspectionTemplateHandler = buildRows;
+        templateSelect.addEventListener("change", buildRows);
+        buildRows();
+      });
+    };
+
+    const initializePmScheduleFilters = (scope = document) => {
+      const root = normalizeScope(scope);
+      root.querySelectorAll("[data-pm-schedule-scope='true']").forEach((wrapper) => {
+        const assetSelect = wrapper.querySelector("[data-pm-schedule-asset-filter='true']");
+        const scheduleSelect = wrapper.querySelector("[data-pm-schedule-filter='true']");
+        if (!assetSelect || !scheduleSelect) return;
+
+        const items = JSON.parse(wrapper.dataset.pmScheduleItems || "[]");
+        const placeholder = scheduleSelect.dataset.placeholder || "";
+        const initialSelectedValue = wrapper.dataset.pmScheduleSelected || "";
+
+        const applyFilter = () => {
+          const selectedAssetId = assetSelect.value;
+          const selectedValue = scheduleSelect.value || initialSelectedValue;
+          const filteredItems = items.filter((item) => String(item.asset_id) === String(selectedAssetId));
+
+          if (scheduleSelect.tomselect) {
+            scheduleSelect.tomselect.destroy();
+            delete scheduleSelect.dataset.tomSelectInitialized;
+          }
+
+          scheduleSelect.innerHTML = "";
+          scheduleSelect.append(new Option(placeholder, ""));
+
+          filteredItems.forEach((item) => {
+            scheduleSelect.append(new Option(item.name, item.id));
+          });
+
+          const hasSelectedValue = filteredItems.some((item) => String(item.id) === String(selectedValue));
+          scheduleSelect.value = hasSelectedValue ? String(selectedValue) : "";
+
+          initializeEnhancedSelects(scheduleSelect);
+          wrapper.dataset.pmScheduleSelected = "";
+        };
+
+        if (assetSelect._pmScheduleFilterHandler) {
+          assetSelect.removeEventListener("change", assetSelect._pmScheduleFilterHandler);
+        }
+
+        assetSelect._pmScheduleFilterHandler = applyFilter;
+        assetSelect.addEventListener("change", applyFilter);
+        applyFilter();
+      });
+    };
+
+    const hideMobileSidebar = () => {
+      const html = document.documentElement;
+      html.classList.remove("sidebar-enable");
+
+      const backdrop = document.getElementById("custom-backdrop");
+      if (backdrop) {
+        backdrop.remove();
+      }
+
+      document.body.style.overflow = "";
+      document.body.style.paddingRight = "";
+    };
+
+    const initializeMobileSidebarBehavior = () => {
+      const sideNav = document.querySelector(".side-nav");
+      if (!sideNav) return;
+
+      if (sideNav._mobileSidebarBound === "true") return;
+      sideNav._mobileSidebarBound = "true";
+
+      sideNav.addEventListener("click", (event) => {
+        const link = event.target.closest("a");
+        if (!link) return;
+        if (window.innerWidth > 767.98) return;
+        if (link.dataset.bsToggle === "collapse") return;
+
+        const href = link.getAttribute("href");
+        if (!href || href === "#" || href === "/#!" || href.startsWith("javascript:")) return;
+
+        window.requestAnimationFrame(() => hideMobileSidebar());
+      });
+    };
+
+    window.initializeEnhancedSelects = initializeEnhancedSelects;
+    window.initializeRequestSubcategoryFilters = initializeRequestSubcategoryFilters;
+    window.initializeInspectionTemplateItems = initializeInspectionTemplateItems;
+    window.initializePmScheduleFilters = initializePmScheduleFilters;
+    window.hideMobileSidebar = hideMobileSidebar;
+
+    document.addEventListener("turbo:before-cache", () => {
+      destroyEnhancedSelects(document);
+      hideMobileSidebar();
+    });
+    document.addEventListener("turbo:load", () => {
+      initializeEnhancedSelects(document);
+      initializeRequestSubcategoryFilters(document);
+      initializeInspectionTemplateItems(document);
+      initializePmScheduleFilters(document);
+      initializeMobileSidebarBehavior();
+
+      if (window.innerWidth <= 767.98) {
+        hideMobileSidebar();
+      }
+    });
+
+    if (!window.Turbo || !window.Turbo.session?.drive) {
+      document.addEventListener("DOMContentLoaded", () => {
+        initializeEnhancedSelects(document);
+        initializeRequestSubcategoryFilters(document);
+        initializeInspectionTemplateItems(document);
+        initializePmScheduleFilters(document);
+        initializeMobileSidebarBehavior();
+
+        if (window.innerWidth <= 767.98) {
+          hideMobileSidebar();
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .ts-wrapper {
+    width: 100%;
+  }
+
+  .ts-wrapper.single .ts-control,
+  .ts-wrapper.multi .ts-control {
+    min-height: calc(1.5em + 0.5rem + calc(var(--theme-border-width, 1px) * 2));
+    border-color: var(--theme-border-color, #e7e9eb);
+    box-shadow: none;
+  }
+
+  .ts-wrapper.single .ts-control {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .ts-wrapper.single .ts-control > input {
+    min-width: 1px;
+  }
+
+  .ts-wrapper.single .ts-control .item {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ts-dropdown {
+    z-index: 1085;
+  }
+
+  .form-control::placeholder,
+  .form-select::placeholder,
+  textarea.form-control::placeholder {
+    font-size: 0.875rem;
+  }
+
+  .ts-wrapper.single .ts-control input::placeholder,
+  .ts-wrapper.multi .ts-control input::placeholder {
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 1199.98px) {
+    .page-title-box .page-title-right {
+      margin-top: 0.5rem;
+    }
+
+    .page-title-box .page-title-right .btn,
+    .page-title-box .page-title-right .btn-group,
+    .page-title-box .page-title-right .dropdown {
+      margin-bottom: 0.5rem;
+    }
+
+    .card-header .d-flex,
+    .card-body .d-flex.justify-content-between,
+    .card-body .d-flex.align-items-center.justify-content-between {
+      gap: 0.75rem;
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .app-topbar .logo-topbar {
+      display: none;
+    }
+
+    .app-topbar .topbar-menu {
+      min-height: 60px;
+    }
+
+    .app-search {
+      display: none !important;
+    }
+
+    #company-context {
+      display: none !important;
+    }
+
+    .page-title-box .d-flex,
+    .card-header .d-flex,
+    .card-body .d-flex.justify-content-between,
+    .card-body .d-flex.align-items-center.justify-content-between,
+    form .row > [class*="col-"] .d-flex {
+      flex-wrap: wrap;
+    }
+
+    .page-title-box .page-title,
+    .card-title,
+    .card-header h4,
+    .card-header h5 {
+      line-height: 1.35;
+    }
+
+    .page-title-box .page-title-right,
+    .page-title-box .page-title-right > *,
+    .card-header .btn-group,
+    .card-header .dropdown,
+    .card-header .dropdown .btn {
+      max-width: 100%;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .app-topbar .topbar-menu {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      min-height: 64px;
+    }
+
+    .content-page > .container-fluid {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      padding-top: 0.875rem;
+      padding-bottom: 4.5rem;
+    }
+
+    .app-topbar .d-flex.align-items-center.gap-2 {
+      gap: 0.5rem !important;
+    }
+
+    .app-topbar .topbar-link,
+    .app-topbar .btn-icon,
+    .app-topbar .nav-user .topbar-link {
+      width: 2.375rem;
+      height: 2.375rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .app-topbar #language-selector-rounded .topbar-link {
+      width: auto;
+      padding: 0 0.625rem;
+    }
+
+    .app-topbar .nav-user .dropdown-toggle {
+      width: auto;
+      padding: 0.125rem 0.375rem !important;
+    }
+
+    .sidenav-menu .logo {
+      padding-top: 0.875rem;
+      padding-bottom: 0.875rem;
+    }
+
+    .sidenav-user {
+      padding: 0.875rem !important;
+    }
+
+    .page-title-box,
+    .page-title-right,
+    .card-header .d-flex,
+    .card-body .d-flex.flex-wrap,
+    .card-body .row + .d-flex,
+    .dataTables_wrapper .row,
+    .row.g-3,
+    .row.g-2,
+    form .row {
+      row-gap: 0.625rem;
+    }
+
+    .page-title-box .d-flex,
+    .card-header .d-flex,
+    .card-body .d-flex.justify-content-between,
+    .card-body .d-flex.align-items-center.justify-content-between,
+    .page-title-right,
+    .input-group {
+      flex-wrap: wrap;
+      align-items: stretch !important;
+    }
+
+    .page-title-box .page-title {
+      font-size: 1.05rem;
+      margin-bottom: 0;
+    }
+
+    .page-title-box .page-title-right {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.625rem;
+    }
+
+    .page-title-box .btn,
+    .page-title-right .btn,
+    .card-header .btn,
+    .card-header .btn-group,
+    .card-header .dropdown,
+    .card-body .btn-group,
+    .card-body .dropdown,
+    .input-group > .btn,
+    .input-group > .form-control,
+    .input-group > .form-select,
+    .input-group > .ts-wrapper {
+      width: 100%;
+    }
+
+    .page-title-box .btn,
+    .page-title-right .btn,
+    .card-header .btn,
+    .card-header .btn-group > .btn,
+    .card-body .btn-group > .btn {
+      justify-content: center;
+    }
+
+    .card {
+      border-radius: 14px;
+    }
+
+    .card-header,
+    .card-body,
+    .card-footer {
+      padding: 0.875rem;
+    }
+
+    .card-header .card-title,
+    .card-header h4,
+    .card-header h5 {
+      margin-bottom: 0;
+      font-size: 0.98rem;
+    }
+
+    .table-responsive {
+      margin-left: -0.125rem;
+      margin-right: -0.125rem;
+      border-radius: 12px;
+    }
+
+    .table th,
+    .table td {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .table thead th {
+      font-size: 0.78rem;
+    }
+
+    .table tbody td {
+      font-size: 0.84rem;
+    }
+
+    .form-control,
+    .form-select,
+    .ts-wrapper.form-control,
+    .ts-wrapper.form-select {
+      font-size: 16px;
+    }
+
+    label.form-label,
+    .col-form-label {
+      font-size: 0.84rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .form-text,
+    .text-muted.small,
+    small.text-muted {
+      font-size: 0.76rem !important;
+    }
+
+    .form-control::placeholder,
+    .form-select::placeholder,
+    textarea.form-control::placeholder,
+    .ts-wrapper.single .ts-control input::placeholder,
+    .ts-wrapper.multi .ts-control input::placeholder {
+      font-size: 0.8125rem;
+    }
+
+    .ts-dropdown,
+    .dropdown-menu {
+      max-width: calc(100vw - 1.5rem);
+    }
+
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_paginate,
+    .dataTables_wrapper .dataTables_info {
+      text-align: left !important;
+      float: none !important;
+    }
+
+    .badge,
+    .btn-sm {
+      font-size: 0.72rem;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .content-page > .container-fluid {
+      padding-left: 0.625rem;
+      padding-right: 0.625rem;
+    }
+
+    .page-title-box .page-title {
+      font-size: 1rem;
+    }
+
+    .card-header,
+    .card-body,
+    .card-footer {
+      padding: 0.75rem;
+    }
+
+    .btn,
+    .btn-group > .btn {
+      min-height: 2.375rem;
+    }
+  }
+
+  #company-context {
+    min-width: 0;
+  }
+
+  #company-context .text-primary {
+    line-height: 1.1;
+  }
+
+  #company-context .fs-xs {
+    line-height: 1.1;
+  }
+</style>

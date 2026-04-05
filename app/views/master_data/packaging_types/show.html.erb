@@ -1,0 +1,25 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header border-light d-flex justify-content-between align-items-center">
+        <div>
+          <h4 class="mb-1">Packaging Type Detail</h4>
+          <p class="text-muted mb-0">Reference information for packaging type.</p>
+        </div>
+        <%= link_to edit_master_data_packaging_type_path(@packaging_type), class: "btn btn-primary btn-sm" do %><i class="ti ti-edit me-1"></i>Edit<% end %>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Code</div><div class="fw-semibold"><%= @packaging_type.code.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Name</div><div class="fw-semibold"><%= @packaging_type.name.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Qty / Box</div><div class="fw-semibold"><%= @packaging_type.qty_per_box.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Qty / Pallet</div><div class="fw-semibold"><%= @packaging_type.qty_per_pallet.presence || "-" %></div></div>
+          <div class="col-12 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Description</div><div class="fw-semibold"><%= @packaging_type.description.presence || "-" %></div></div>
+          <div class="col-md-6 mb-3"><div class="text-muted fs-xxs text-uppercase mb-1">Status</div><div class="fw-semibold"><%= @packaging_type.active? ? "Active" : "Inactive" %></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

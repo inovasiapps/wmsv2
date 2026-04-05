@@ -1,0 +1,28 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @yard_zone.name,
+                 subtitle: "Zone code: #{@yard_zone.code}",
+                 badges: [
+                   content_tag(:span, @yard_zone.zone_type.to_s.humanize, class: "badge badge-soft-info fs-xxs"),
+                   content_tag(:span, @yard_zone.status.humanize, class: "badge badge-soft-#{@yard_zone.active? ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_master_data_yard_zone_path(@yard_zone),
+                 back_path: master_data_yard_zones_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "Zone Code", value: @yard_zone.code },
+                     { label: "Yard", value: @yard_zone.yard.name },
+                     { label: "Type", value: @yard_zone.zone_type.to_s.humanize },
+                     { label: "Status", value: @yard_zone.status.humanize },
+                     { label: "Capacity", value: @yard_zone.capacity },
+                     { label: "Registered Slots", value: @slots.count }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<%= render 'layouts/partials/page_title', subtitle: t('admin.menus.subtitle'), title: t('admin.menus.create_menu') %>
+
+<div class="row">
+  <div class="col-12 col-md-6">
+    <%= form_with model: [:settings, @menu], class: 'needs-validation', local: true do |form| %>
+      <div class="card">
+        <div class="card-body">
+          <%= render 'form', form: form, menu: @menu %>
+
+          <div class="d-flex justify-content-end mt-4">
+            <%= link_to t("common.cancel"), settings_menus_path, class: 'btn btn-light btn-sm me-2' %>
+            <%= form.button type: 'submit', class: 'btn btn-primary btn-sm' do %>
+              <i class="ti ti-device-floppy me-1"></i>
+              <%= t("admin.menus.save_menu") %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

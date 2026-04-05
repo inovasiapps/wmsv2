@@ -1,0 +1,109 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light index-toolbar">
+        <div class="app-search index-toolbar-search">
+          <input class="form-control form-control-sm" data-table-search="" placeholder="Search part category" type="search" style="width: 320px;" />
+          <i class="ti ti-search app-search-icon text-muted"></i>
+        </div>
+
+        <div class="index-toolbar-actions">
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="ti ti-download me-1"></i>
+              Export
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <button class="dropdown-item" type="button">
+                  <i class="ti ti-file-spreadsheet me-2"></i>
+                  Export Excel
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button">
+                  <i class="ti ti-file-type-pdf me-2"></i>
+                  Export PDF
+                </button>
+              </li>
+            </ul>
+          </div>
+          <button class="btn btn-light btn-sm" type="button">
+            <i class="ti ti-book me-1"></i>
+            User Manual
+          </button>
+          <%= link_to new_master_data_part_category_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-plus me-1"></i>
+            Add Part Category
+          <% end %>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="ps-3" style="width: 1%">
+                <input class="form-check-input form-check-input-light fs-14 mt-0" data-table-select-all="" type="checkbox" />
+              </th>
+              <th class="text-center" data-table-sort="" style="width: 72px; white-space: nowrap;">No</th>
+              <th data-table-sort="">Code</th>
+              <th data-table-sort="">Name</th>
+              <th data-table-sort="">Description</th>
+              <th data-table-sort="">Status</th>
+              <th class="text-center" style="width: 1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @part_categories.each_with_index do |part_category, index| %>
+              <tr>
+                <td class="ps-3">
+                  <input class="form-check-input form-check-input-light fs-14 mt-0" name="part_category_ids[]" type="checkbox" value="<%= part_category.id %>" />
+                </td>
+                <td class="text-center"><%= index + 1 %></td>
+                <td><span class="fw-semibold"><%= part_category.code %></span></td>
+                <td>
+                  <h5 class="fs-base mb-0">
+                    <%= link_to part_category.name, master_data_part_category_path(part_category), class: "link-reset" %>
+                  </h5>
+                </td>
+                <td class="text-muted"><%= part_category.description.presence || "-" %></td>
+                <td><span class="badge badge-soft-<%= part_category.active? ? 'success' : 'danger' %> fs-xxs"><%= part_category.active? ? "Active" : "Inactive" %></span></td>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <%= link_to master_data_part_category_path(part_category), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-eye fs-lg"></i>
+                    <% end %>
+                    <%= link_to edit_master_data_part_category_path(part_category), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-edit fs-lg"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            <% if @part_categories.empty? %>
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">No part categories found for the current filter.</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer border-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="me-2 fw-semibold">Rows:</span>
+          <select class="form-select form-select-sm" data-table-set-rows-per-page="" style="width: auto;">
+            <option value="5">5</option>
+            <option selected value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <div data-table-pagination-info=""></div>
+        <div data-table-pagination=""></div>
+      </div>
+    </div>
+  </div>
+</div>

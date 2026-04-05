@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html <%= @html_attributes || '' %> class="<%= @html_class || '' %>">
+
+<head>
+  <%= render 'layouts/partials/title_meta', title: @title || "Authentication" %>
+
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%= yield :styles %>
+
+  <%= render 'layouts/partials/head_css' %>
+
+  <%= javascript_importmap_tags %>
+</head>
+
+<body <%= @body_attributes || '' %> class="authentication-bg">
+
+<div class="account-pages min-vh-100 d-flex align-items-center py-4 py-sm-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6 col-xl-5">
+        <div class="card overflow-hidden">
+          <div class="card-body p-0">
+            <div class="auth-pass-page-bg">
+              <div class="row">
+                <div class="col-lg-12">
+                  <div class="p-4">
+                    <div class="card-logo">
+                      <a href="/" class="logo logo-admin">
+                        <img src="<%= image_path('logo-rsp.png') %>" alt="logo" height="50">
+                      </a>
+                    </div>
+
+                    <%- flash.each do |name, msg| -%>
+                      <div id="flash-<%= name %>" data-flash="true" data-type="<%= name == 'notice' ? 'success' : 'error' %>" data-message="<%= msg %>" style="display: none;"></div>
+                    <%- end -%>
+
+                    <%= yield %>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 text-center">
+          <p>© <%= Date.current.year %> Rafisma. Crafted with <i class="mdi mdi-heart text-danger"></i></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= render 'layouts/partials/footer_scripts' %>
+
+<%# Toast and Alert Notifications for Authentication %>
+<script src="/builds/sweetalert2.min.js"></script>
+<script id="auth-toast-helpers" data-turbo-permanent>
+const initAuthFlashToasts = () => {
+    document.querySelectorAll('[data-flash="true"]').forEach(el => {
+        const type = el.dataset.type || 'info';
+        const message = el.dataset.message || '';
+        setTimeout(() => {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: type,
+                title: message,
+                showConfirmButton: false,
+                timer: 4000,
+                timerProgressBar: true
+            });
+        }, 100);
+    });
+};
+
+document.addEventListener('turbo:load', initAuthFlashToasts);
+if (!window.Turbo || !window.Turbo.session?.drive) {
+    document.addEventListener('DOMContentLoaded', initAuthFlashToasts);
+}
+
+window.AuthToast = window.AuthToast || {
+    success: (msg, dur = 3000) => Swal.fire({
+        toast: true, position: 'top-end', icon: 'success', title: msg,
+        showConfirmButton: false, timer: dur, timerProgressBar: true
+    }),
+    error: (msg, dur = 3000) => Swal.fire({
+        toast: true, position: 'top-end', icon: 'error', title: msg,
+        showConfirmButton: false, timer: dur, timerProgressBar: true
+    }),
+    warning: (msg, dur = 3000) => Swal.fire({
+        toast: true, position: 'top-end', icon: 'warning', title: msg,
+        showConfirmButton: false, timer: dur, timerProgressBar: true
+    }),
+    info: (msg, dur = 3000) => Swal.fire({
+        toast: true, position: 'top-end', icon: 'info', title: msg,
+        showConfirmButton: false, timer: dur, timerProgressBar: true
+    })
+};
+
+window.AuthAlert = window.AuthAlert || {
+    success: (title, text) => Swal.fire({
+        title, text, icon: 'success',
+        confirmButtonText: 'OK',
+        customClass: { confirmButton: 'btn btn-success rounded-pill px-4' }
+    }),
+    error: (title, text) => Swal.fire({
+        title, text, icon: 'error',
+        confirmButtonText: 'OK',
+        customClass: { confirmButton: 'btn btn-danger rounded-pill px-4' }
+    }),
+    warning: (title, text) => Swal.fire({
+        title, text, icon: 'warning',
+        confirmButtonText: 'OK',
+        customClass: { confirmButton: 'btn btn-warning rounded-pill px-4' }
+    }),
+    info: (title, text) => Swal.fire({
+        title, text, icon: 'info',
+        confirmButtonText: 'OK',
+        customClass: { confirmButton: 'btn btn-info rounded-pill px-4' }
+    }),
+    confirm: (title, text, onConfirm, onCancel) => Swal.fire({
+        title, text, icon: 'question', showCancelButton: true,
+        confirmButtonText: 'Yes', cancelButtonText: 'No',
+        reverseButtons: true,
+        customClass: {
+            confirmButton: 'btn btn-primary rounded-pill px-4',
+            cancelButton: 'btn btn-light rounded-pill px-4'
+        }
+    }).then(r => { if(r.isConfirmed) onConfirm?.(); else if(r.dismiss) onCancel?.(); })
+};
+</script>
+
+<%= yield :scripts %>
+
+</body>
+
+</html>

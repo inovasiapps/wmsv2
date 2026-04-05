@@ -1,0 +1,21 @@
+<%= render "layouts/partials/page_title", subtitle: t("admin.roles.subtitle"), title: t("admin.roles.create_role") %>
+
+<div class="row">
+  <div class="col-12 col-md-6">
+    <%= form_with model: [:settings, @role], class: 'needs-validation', local: true do |form| %>
+      <div class="card">
+        <div class="card-body">
+          <%= render 'form', form: form %>
+
+          <div class="d-flex justify-content-end mt-4">
+            <%= link_to t("common.cancel"), settings_roles_path, class: "btn btn-light btn-sm me-2" %>
+            <%= form.button type: 'submit', class: 'btn btn-primary btn-sm' do %>
+              <i class="ti ti-device-floppy me-1"></i>
+              <%= t("admin.roles.save_role") %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

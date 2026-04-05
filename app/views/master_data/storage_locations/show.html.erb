@@ -1,0 +1,26 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @storage_location.name,
+                 subtitle: "Location code: #{@storage_location.code}",
+                 badges: [
+                   content_tag(:span, @storage_location.location_type.humanize, class: "badge badge-soft-info fs-xxs"),
+                   content_tag(:span, @storage_location.status.humanize, class: "badge badge-soft-#{@storage_location.active? ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_master_data_storage_location_path(@storage_location),
+                 back_path: master_data_storage_locations_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "Location Code", value: @storage_location.code },
+                     { label: "Warehouse", value: @storage_location.warehouse.name },
+                     { label: "Type", value: @storage_location.location_type.humanize },
+                     { label: "Status", value: @storage_location.status.humanize }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

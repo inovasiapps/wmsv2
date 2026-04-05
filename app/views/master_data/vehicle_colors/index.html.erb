@@ -1,0 +1,90 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light index-toolbar">
+        <div class="app-search index-toolbar-search">
+          <input class="form-control form-control-sm" data-table-search="" placeholder="Search vehicle color" type="search" style="width: 320px;" />
+          <i class="ti ti-search app-search-icon text-muted"></i>
+        </div>
+
+        <div class="index-toolbar-actions">
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <i class="ti ti-download me-1"></i>Export
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><button class="dropdown-item" type="button">Export Excel</button></li>
+              <li><button class="dropdown-item" type="button">Export PDF</button></li>
+            </ul>
+          </div>
+          <button class="btn btn-light btn-sm" type="button">
+            <i class="ti ti-book me-1"></i>User Manual
+          </button>
+          <%= link_to new_master_data_vehicle_color_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-plus me-1"></i>Add Color
+          <% end %>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="ps-3" style="width: 1%">
+                <input class="form-check-input form-check-input-light fs-14 mt-0" data-table-select-all="" type="checkbox" />
+              </th>
+              <th class="text-center" style="width: 72px">No</th>
+              <th>Color Code</th>
+              <th>Color Name</th>
+              <th>Color</th>
+              <th>Status</th>
+              <th class="text-center" style="width: 1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @vehicle_colors.each_with_index do |vehicle_color, index| %>
+              <tr>
+                <td class="ps-3">
+                  <input class="form-check-input form-check-input-light fs-14 mt-0" type="checkbox" value="<%= vehicle_color.id %>" />
+                </td>
+                <td class="text-center"><%= index + 1 %></td>
+                <td>
+                  <span class="fw-semibold"><%= vehicle_color.code %></span>
+                </td>
+                <td><%= vehicle_color.name %></td>
+                <td>
+                  <span class="d-inline-flex align-items-center">
+                    <span class="color-preview me-2" style="background-color: <%= vehicle_color.color_hex || '#ccc' %>;"></span>
+                    <%= vehicle_color.color_hex.presence || "-" %>
+                  </span>
+                </td>
+                <td>
+                  <span class="badge badge-soft-<%= vehicle_color.active? ? 'success' : 'danger' %> fs-xxs">
+                    <%= vehicle_color.active? ? "Active" : "Inactive" %>
+                  </span>
+                </td>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <%= link_to master_data_vehicle_color_path(vehicle_color), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-eye fs-lg"></i>
+                    <% end %>
+                    <%= link_to edit_master_data_vehicle_color_path(vehicle_color), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-edit fs-lg"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            <% if @vehicle_colors.empty? %>
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">No vehicle colors found.</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<%= form_with model: [:master_data, yard], class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+      <% if yard.errors.any? %>
+        <div class="alert alert-danger">
+          <strong>Please fix the following:</strong>
+          <ul class="mb-0 mt-2">
+            <% yard.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= form.label :warehouse_id, "Warehouse", class: "form-label" %>
+          <%= form.select :warehouse_id, options_from_collection_for_select(@warehouses, :id, :name, yard.warehouse_id), { include_blank: "Select warehouse" }, class: "form-select form-select-sm" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :code, class: "form-label" %>
+          <%= form.text_field :code, class: "form-control form-control-sm", placeholder: "YARD-A" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :active, class: "form-label" %>
+          <%= form.select :active, [["Active", true], ["Inactive", false]], {}, class: "form-select form-select-sm" %>
+        </div>
+        <div class="col-md-8 mb-3">
+          <%= form.label :name, class: "form-label" %>
+          <%= form.text_field :name, class: "form-control form-control-sm", placeholder: "Main Vehicle Yard" %>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :yard_type, class: "form-label" %>
+          <%= form.text_field :yard_type, class: "form-control form-control-sm", placeholder: "vehicle" %>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <%= link_to master_data_yards_path, class: "btn btn-light btn-sm me-2" do %>
+          <i class="ti ti-arrow-left me-1"></i>Cancel
+        <% end %>
+        <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+          <i class="ti ti-device-floppy me-1"></i>Save Yard
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

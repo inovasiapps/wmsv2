@@ -1,0 +1,28 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @yard.name,
+                 subtitle: "Yard code: #{@yard.code}",
+                 badges: [
+                   content_tag(:span, @yard.yard_type.to_s.humanize, class: "badge badge-soft-info fs-xxs"),
+                   content_tag(:span, @yard.status.humanize, class: "badge badge-soft-#{@yard.active? ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_master_data_yard_path(@yard),
+                 back_path: master_data_yards_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "Yard Code", value: @yard.code },
+                     { label: "Warehouse", value: @yard.warehouse&.name || "-" },
+                     { label: "Type", value: @yard.yard_type.to_s.humanize },
+                     { label: "Status", value: @yard.status.humanize },
+                     { label: "Registered Zones", value: @zones.count },
+                     { label: "Allocation Rules", value: @rules.count }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

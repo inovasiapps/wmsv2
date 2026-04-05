@@ -1,0 +1,91 @@
+<%= render "layouts/partials/page_title", subtitle: t("admin.roles.subtitle"), title: t("admin.roles.role_details") %>
+
+<div class="row">
+  <div class="col-12 col-xxl-12">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div>
+          <h4 class="mb-1"><%= @role.name %></h4>
+          <p class="text-muted mb-0"><%= @role.description.presence || t("admin.roles.no_description") %></p>
+        </div>
+        <div class="d-flex gap-1">
+          <%= link_to edit_settings_role_path(@role), class: "btn btn-light btn-sm" do %>
+            <i class="ti ti-pencil me-1"></i>
+            <%= t("common.edit") %>
+          <% end %>
+          <%= link_to settings_roles_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-arrow-left me-1"></i>
+            <%= t("common.back") %>
+          <% end %>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <h6 class="text-uppercase text-muted mb-1"><%= t("admin.roles.users") %></h6>
+            <p class="fw-semibold mb-0"><%= @role.users.count %></p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-uppercase text-muted mb-1"><%= t("admin.roles.access_resources") %></h6>
+            <p class="fw-semibold mb-0"><%= @role.role_accesses.count %></p>
+          </div>
+        </div>
+
+        <h5 class="mb-3"><%= t("admin.roles.menu_accesses") %></h5>
+        <% menu_sections = @menu_sections || [] %>
+        <div class="accordion" id="role-access-show-accordion">
+          <% if menu_sections.any? %>
+            <% menu_sections.each_with_index do |section, idx| %>
+              <% section_id = "role-access-show-#{section.id || idx}" %>
+              <div class="accordion-item mb-2">
+                <h2 class="accordion-header" id="<%= "#{section_id}-heading" %>">
+                  <button class="accordion-button <%= idx == 0 ? '' : 'collapsed' %>" type="button" data-bs-toggle="collapse" data-bs-target="#<%= section_id %>" aria-expanded="<%= idx == 0 %>" aria-controls="<%= section_id %>">
+                    <%= section.display_label || section.name || t("admin.roles.menu") %>
+                  </button>
+                </h2>
+                <div id="<%= section_id %>" class="accordion-collapse collapse <%= idx == 0 ? 'show' : '' %>" aria-labelledby="<%= "#{section_id}-heading" %>" data-bs-parent="#role-access-show-accordion">
+                  <div class="accordion-body">
+                    <div class="table-responsive">
+                      <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                          <tr class="text-uppercase fs-xxs">
+                            <th style="width: 35%"><%= t("admin.roles.sub_menu") %></th>
+                            <th class="text-center"><%= t("admin.roles.menu") %></th>
+                            <th class="text-center"><%= t("admin.roles.index_action") %></th>
+                            <th class="text-center"><%= t("common.show") %></th>
+                            <th class="text-center"><%= t("admin.roles.create_action") %></th>
+                            <th class="text-center"><%= t("admin.roles.update_action") %></th>
+                            <th class="text-center"><%= t("common.delete") %></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <% items = [section] + section.children.ordered %>
+                          <% items.each do |item| %>
+                            <% resource = item.access_resource_key %>
+                            <% access = @access_map[resource] if defined?(@access_map) %>
+                            <% menu_checked = @role.role_menu_accesses.any? { |m| m.menu_id == item.id && m.visible } %>
+                            <tr>
+                              <td class="text-muted"><%= item.display_label || item.name || t("admin.roles.empty_value") %></td>
+                              <td class="text-center"><%= menu_checked ? "✓" : t("admin.roles.empty_value") %></td>
+                              <td class="text-center"><%= access&.can_index ? "✓" : t("admin.roles.empty_value") %></td>
+                              <td class="text-center"><%= access&.can_show ? "✓" : t("admin.roles.empty_value") %></td>
+                              <td class="text-center"><%= access&.can_create ? "✓" : t("admin.roles.empty_value") %></td>
+                              <td class="text-center"><%= access&.can_update ? "✓" : t("admin.roles.empty_value") %></td>
+                              <td class="text-center"><%= access&.can_destroy ? "✓" : t("admin.roles.empty_value") %></td>
+                            </tr>
+                          <% end %>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="text-muted"><%= t("admin.roles.no_menus_configured") %></div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

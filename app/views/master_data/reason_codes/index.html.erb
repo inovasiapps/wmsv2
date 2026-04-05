@@ -1,0 +1,64 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light index-toolbar">
+        <div class="app-search index-toolbar-search">
+          <input class="form-control form-control-sm" data-table-search="" placeholder="Search reason code" type="search" style="width: 320px;" />
+          <i class="ti ti-search app-search-icon text-muted"></i>
+        </div>
+
+        <div class="index-toolbar-actions">
+          <%= link_to new_master_data_reason_code_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-plus me-1"></i>
+            Add Reason Code
+          <% end %>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="text-center" style="width: 72px;">No</th>
+              <th>Module</th>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Reason Type</th>
+              <th>Status</th>
+              <th class="text-center" style="width: 1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @reason_codes.each_with_index do |reason_code, index| %>
+              <tr>
+                <td class="text-center"><%= index + 1 %></td>
+                <td><%= reason_code.module_code.presence || reason_code.module.presence || "-" %></td>
+                <td><%= link_to reason_code.code.presence || "-", master_data_reason_code_path(reason_code), class: "fw-semibold link-reset" %></td>
+                <td><%= reason_code.name.presence || "-" %></td>
+                <td><%= reason_code.reason_type.presence || "-" %></td>
+                <td><%= reason_code.active? ? "Active" : "Inactive" %></td>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <%= link_to master_data_reason_code_path(reason_code), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-eye fs-lg"></i>
+                    <% end %>
+                    <%= link_to edit_master_data_reason_code_path(reason_code), class: "btn btn-default btn-icon btn-sm" do %>
+                      <i class="ti ti-edit fs-lg"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            <% if @reason_codes.empty? %>
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">No reason codes found.</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

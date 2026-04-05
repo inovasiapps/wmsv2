@@ -1,0 +1,72 @@
+<%= render "layouts/partials/page_title", subtitle: "Vehicle & Yard / Yard Operations", title: @page_title %>
+
+<div class="row g-3 mb-3">
+  <% @layout_cards.each do |card| %>
+    <div class="col-12 col-xl-4">
+      <div class="card h-100">
+        <div class="card-header border-light">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h5 class="mb-1"><%= card[:area].name %></h5>
+              <div class="text-muted fs-sm"><%= card[:area].code %> • <%= card[:area].area_type.to_s.humanize %></div>
+            </div>
+            <span class="badge badge-soft-primary"><%= pluralize(card[:zone_count], "zone") %></span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row text-center g-2 mb-3">
+            <div class="col-4">
+              <div class="border rounded p-2">
+                <div class="text-muted fs-xxs text-uppercase">Slots</div>
+                <div class="fw-bold fs-5"><%= card[:slot_count] %></div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="border rounded p-2">
+                <div class="text-muted fs-xxs text-uppercase">Occupied</div>
+                <div class="fw-bold fs-5 text-danger"><%= card[:occupied_count] %></div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="border rounded p-2">
+                <div class="text-muted fs-xxs text-uppercase">Empty</div>
+                <div class="fw-bold fs-5 text-success"><%= card[:empty_count] %></div>
+              </div>
+            </div>
+          </div>
+
+          <% card[:area].yard_zones.each do |zone| %>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-semibold"><%= zone.name %></div>
+                <div class="text-muted fs-xs"><%= zone.zone_type.to_s.humanize %></div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <% zone.yard_slots.ordered.limit(24).each do |slot| %>
+                  <% badge_class = case slot.occupancy_status
+                    when "occupied" then "danger"
+                    when "reserved" then "warning"
+                    when "blocked" then "dark"
+                    else "success"
+                  end %>
+                  <span class="badge badge-soft-<%= badge_class %> px-3 py-2"><%= slot.slot_code || slot.code %></span>
+                <% end %>
+                <% if zone.yard_slots.count > 24 %>
+                  <span class="text-muted fs-xs align-self-center">+<%= zone.yard_slots.count - 24 %> more</span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @layout_cards.empty? %>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body text-center text-muted py-5">No yard layout data available.</div>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,58 @@
+<%= form_with model: [:master_data, vehicle_variant], class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+      <% if vehicle_variant.errors.any? %>
+        <div class="alert alert-danger">
+          <strong>Please fix the following:</strong>
+          <ul class="mb-0 mt-2">
+            <% vehicle_variant.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= form.label :vehicle_model_id, "Model", class: "form-label" %>
+          <%= form.select :vehicle_model_id,
+                          options_from_collection_for_select(@vehicle_models, :id, :name, vehicle_variant.vehicle_model_id),
+                          { include_blank: "Select model" },
+                          class: "form-select form-select-sm" %>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <%= form.label :variant_code, class: "form-label" %>
+          <%= form.text_field :variant_code, class: "form-control form-control-sm", placeholder: "TIGGO8-PREMIUM" %>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <%= form.label :variant_name, class: "form-label" %>
+          <%= form.text_field :variant_name, class: "form-control form-control-sm", placeholder: "Premium" %>
+        </div>
+
+        <div class="col-md-3 mb-3">
+          <%= form.label :color_code, class: "form-label" %>
+          <%= form.text_field :color_code, class: "form-control form-control-sm", placeholder: "BK" %>
+        </div>
+
+        <div class="col-md-3 mb-3">
+          <%= form.label :active, class: "form-label" %>
+          <%= form.select :active, [["Active", true], ["Inactive", false]], {}, class: "form-select form-select-sm" %>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <%= link_to master_data_vehicle_variants_path, class: "btn btn-light btn-sm me-2" do %>
+          <i class="ti ti-arrow-left me-1"></i>
+          Cancel
+        <% end %>
+
+        <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+          <i class="ti ti-device-floppy me-1"></i>
+          Save Variant
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

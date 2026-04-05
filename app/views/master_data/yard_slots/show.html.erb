@@ -1,0 +1,29 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @yard_slot.slot_code,
+                 subtitle: "#{@yard_slot.yard_zone.yard.name} / #{@yard_slot.yard_zone.name}",
+                 badges: [
+                   content_tag(:span, @yard_slot.status.humanize, class: "badge badge-soft-#{@yard_slot.active? ? 'success' : 'danger'} fs-xxs"),
+                   content_tag(:span, @yard_slot.occupancy_status.humanize, class: "badge badge-soft-info fs-xxs")
+                 ],
+                 edit_path: edit_master_data_yard_slot_path(@yard_slot),
+                 back_path: master_data_yard_slots_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "Yard", value: @yard_slot.yard_zone.yard.name },
+                     { label: "Zone", value: @yard_slot.yard_zone.name },
+                     { label: "Row", value: @yard_slot.row_no.presence || "-" },
+                     { label: "Column", value: @yard_slot.column_no.presence || "-" },
+                     { label: "Capacity", value: @yard_slot.capacity_unit },
+                     { label: "Status", value: @yard_slot.status.humanize },
+                     { label: "Occupancy", value: @yard_slot.occupancy_status.humanize }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

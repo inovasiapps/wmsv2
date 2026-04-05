@@ -1,0 +1,41 @@
+<%= render 'layouts/partials/page_title', subtitle: t('admin.users.subtitle'), title: t('admin.users.user_details') %>
+
+<div class="row">
+  <div class="col-12 col-xxl-8">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: (@user.name.presence || @user.email),
+                 subtitle: @user.email,
+                 badges: [
+                   content_tag(:span, (@user.active? ? t("common.active") : t("common.inactive")), class: "badge badge-soft-#{@user.active? ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_settings_user_path(@user),
+                 back_path: settings_users_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: t("admin.users.name"), value: @user.name.presence || t("admin.users.empty_value") },
+                     { label: t("admin.users.email"), value: @user.email },
+                     { label: "User Type", value: @user.user_type.to_s.humanize.presence || t("admin.users.empty_value") },
+                     { label: t("admin.users.status"), value: @user.status.to_s.humanize.presence || t("admin.users.empty_value") },
+                     { label: "Phone", value: @user.phone.presence || t("admin.users.empty_value") },
+                     { label: "Employee No", value: @user.employee_no.presence || t("admin.users.empty_value") },
+                     { label: t("admin.users.last_login"), value: (@user.last_login ? @user.last_login.strftime('%d %b, %Y') : t("admin.users.empty_value")) }
+                   ] %>
+
+        <div class="detail-section">
+          <div class="detail-section-title"><%= t("admin.users.roles") %></div>
+          <div class="d-flex flex-wrap gap-2">
+            <% if @user.roles.any? %>
+              <% @user.roles.each do |role| %>
+                <span class="badge badge-soft-secondary fs-xxs"><%= role.name %></span>
+              <% end %>
+            <% else %>
+              <span class="text-muted"><%= t("admin.users.no_roles_assigned") %></span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

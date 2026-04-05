@@ -1,0 +1,140 @@
+.index-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.index-toolbar-search {
+  flex: 0 1 260px;
+  max-width: 260px;
+  min-width: 0;
+
+  .form-control {
+    width: 100% !important;
+  }
+}
+
+.index-toolbar-start {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.index-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.index-toolbar-actions .dropdown {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767.98px) {
+  .card[data-table] .card-header {
+    padding: 0.875rem;
+  }
+
+  .index-toolbar,
+  .index-toolbar-start,
+  .index-toolbar-actions {
+    align-items: stretch !important;
+  }
+
+  .index-toolbar-search,
+  .index-toolbar-start,
+  .index-toolbar-actions {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .index-toolbar-search {
+    max-width: 100%;
+  }
+
+  .index-toolbar-actions {
+    margin-left: 0;
+  }
+
+  .index-toolbar-actions > .btn,
+  .index-toolbar-actions > .dropdown,
+  .index-toolbar-actions > a,
+  .index-toolbar-start > .btn,
+  .index-toolbar-start > a {
+    flex: 1 1 calc(50% - 0.25rem);
+  }
+
+  .index-toolbar-actions .btn,
+  .index-toolbar-actions .dropdown-toggle,
+  .index-toolbar-start .btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.75rem;
+    min-height: 34px;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .index-toolbar-actions .dropdown-menu {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .index-toolbar-search .form-control {
+    min-height: 38px;
+    padding-inline-start: 2.4rem;
+    font-size: 0.8125rem;
+  }
+
+  .index-toolbar-search .app-search-icon {
+    inset-inline-start: 0.8rem;
+  }
+
+  .card[data-table] .card-footer {
+    padding: 0.875rem;
+    gap: 0.75rem !important;
+  }
+
+  .card[data-table] .card-footer > * {
+    width: 100%;
+  }
+
+  .card[data-table] .card-footer > div:first-child {
+    justify-content: space-between;
+  }
+
+  .card[data-table] .card-footer [data-table-pagination-info] {
+    text-align: center;
+    font-size: 0.8125rem;
+  }
+
+  .card[data-table] .card-footer [data-table-pagination] {
+    display: flex;
+    justify-content: center;
+  }
+
+  .card[data-table] .card-footer [data-table-pagination] .pagination,
+  .card[data-table] .card-footer [data-table-pagination] .pagination-boxed {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0;
+  }
+
+  .card[data-table] .card-footer [data-table-pagination] .page-link {
+    min-width: 32px;
+    height: 32px;
+    font-size: 0.75rem;
+  }
+
+  .card[data-table] .card-footer .form-select {
+    max-width: 88px;
+    font-size: 0.8125rem;
+  }
+}

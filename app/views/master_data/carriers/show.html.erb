@@ -1,0 +1,27 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @carrier.carrier_name,
+                 subtitle: "Carrier code: #{@carrier.carrier_code}",
+                 badges: [
+                   content_tag(:span, @carrier.carrier_type.humanize, class: "badge badge-soft-info fs-xxs"),
+                   content_tag(:span, @carrier.status.humanize, class: "badge badge-soft-#{@carrier.active? ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_master_data_carrier_path(@carrier),
+                 back_path: master_data_carriers_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "Carrier Code", value: @carrier.carrier_code },
+                     { label: "Type", value: @carrier.carrier_type.humanize },
+                     { label: "Phone", value: @carrier.phone.presence || "-" },
+                     { label: "Status", value: @carrier.status.humanize },
+                     { label: "Address", value: @carrier.address.presence || "-", col: "col-12" }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

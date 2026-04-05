@@ -1,0 +1,31 @@
+<%= render 'layouts/partials/page_title', subtitle: t('admin.menus.subtitle'), title: "#{t('admin.menus.edit_menu')} (#{@menu.respond_to?(:display_label) ? @menu.display_label : @menu.name})" %>
+
+<div class="row">
+  <div class="col-12 col-md-6">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div>
+          <h4 class="mb-1"><%= t("admin.menus.update_your_menu") %></h4>
+          <p class="text-muted mb-0"><%= t("admin.menus.manage_menu_data") %></p>
+        </div>
+        <%= link_to settings_menus_path, class: 'btn btn-secondary btn-sm' do %>
+          <i class="ti ti-arrow-left me-1"></i>
+          <%= t("common.back") %>
+        <% end %>
+      </div>
+      <div class="card-body">
+        <%= form_with model: [:settings, @menu], class: 'needs-validation', local: true do |form| %>
+          <%= render 'form', form: form, menu: @menu %>
+
+          <div class="d-flex justify-content-end mt-4">
+            <%= link_to t("common.cancel"), settings_menus_path, class: 'btn btn-light btn-sm me-2' %>
+            <%= form.button type: 'submit', class: 'btn btn-primary btn-sm' do %>
+              <i class="ti ti-device-floppy me-1"></i>
+              <%= t("admin.menus.save_menu") %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

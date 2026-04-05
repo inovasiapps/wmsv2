@@ -1,0 +1,91 @@
+<%= form_with model: [:settings, user], class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+      <div class="mb-3">
+        <%= form.label :name, t("admin.users.name"), class: "form-label" %>
+        <%= form.text_field :name, class: "form-control form-control-sm", placeholder: t("admin.users.name_placeholder") %>
+      </div>
+
+      <div class="mb-3">
+        <%= form.label :email, class: "form-label" do %>
+          <%= t("admin.users.email") %> <span class="text-danger">*</span>
+        <% end %>
+        <%= form.email_field :email, class: "form-control form-control-sm", placeholder: "user@example.com", required: true %>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <%= form.label :password, class: "form-label" do %>
+            <%= t("admin.users.password") %> <span class="text-danger">*</span>
+          <% end %>
+          <%= form.password_field :password, class: "form-control form-control-sm", placeholder: (user.persisted? ? t("admin.users.password_optional_placeholder") : t("admin.users.password_placeholder")), required: !user.persisted? %>
+        </div>
+        <div class="col-md-6">
+          <%= form.label :password_confirmation, class: "form-label" do %>
+            <%= t("admin.users.password_confirmation") %> <span class="text-danger">*</span>
+          <% end %>
+          <%= form.password_field :password_confirmation, class: "form-control form-control-sm", placeholder: (user.persisted? ? t("admin.users.password_optional_placeholder") : t("admin.users.password_confirmation_placeholder")), required: !user.persisted? %>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <%= form.label :phone, class: "form-label" %>
+          <%= form.text_field :phone, class: "form-control form-control-sm", placeholder: "0812..." %>
+        </div>
+        <div class="col-md-6">
+          <%= form.label :employee_no, "Employee No", class: "form-label" %>
+          <%= form.text_field :employee_no, class: "form-control form-control-sm", placeholder: "EMP-001" %>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <%= form.label :role, class: "form-label" do %>
+            <%= t("admin.users.role") %> <span class="text-danger">*</span>
+          <% end %>
+          <%= form.select :role, options_for_select([[t("admin.users.select_role"), ""]] + User::ROLES.map { |value| [value.titleize, value] }, form.object.role), {}, class: "form-select form-select-sm", required: true %>
+        </div>
+        <div class="col-md-6">
+          <%= form.label :user_type, "User Type", class: "form-label" do %>
+            User Type <span class="text-danger">*</span>
+          <% end %>
+          <%= form.select :user_type, options_for_select([["Select user type", ""]] + User::USER_TYPES.map { |value| [value.titleize, value] }, form.object.user_type), {}, class: "form-select form-select-sm", required: true %>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <%= form.label :status, t("admin.users.status"), class: "form-label" do %>
+            <%= t("admin.users.status") %> <span class="text-danger">*</span>
+          <% end %>
+          <%= form.select :status, options_for_select([[t("admin.users.select_status"), ""]] + User::STATUSES.map { |value| [I18n.t("common.#{value}", default: value.titleize), value] }, form.object.status), {}, class: "form-select form-select-sm", required: true %>
+        </div>
+        <div class="col-md-6">
+          <%= form.label :active, class: "form-label" %>
+          <%= form.select :active, [["Active", true], ["Inactive", false]], {}, class: "form-select form-select-sm" %>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label"><%= t("admin.users.roles") %></label>
+        <div class="d-flex flex-wrap gap-3">
+          <%= form.collection_check_boxes :role_ids, Role.order(:name), :id, :name do |builder| %>
+            <div class="form-check">
+              <%= builder.check_box class: "form-check-input" %>
+              <%= builder.label class: "form-check-label" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-4">
+        <%= link_to t("common.cancel"), settings_users_path, class: "btn btn-light btn-sm me-2" %>
+        <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+          <i class="ti ti-device-floppy me-1"></i>
+          <%= t("admin.users.save_user") %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

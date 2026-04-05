@@ -1,0 +1,58 @@
+<%= form_with model: [:master_data, yard_rule], class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+    <% if yard_rule.errors.any? %>
+      <div class="alert alert-danger">
+        <strong>Please fix the following:</strong>
+        <ul class="mb-0 mt-2">
+          <% yard_rule.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <%= form.label :yard_id, "Yard", class: "form-label" %>
+        <%= form.select :yard_id, options_from_collection_for_select(@yards, :id, :name, yard_rule.yard_id), { include_blank: "Select yard" }, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-6 mb-3">
+        <%= form.label :target_yard_zone_id, "Target Zone", class: "form-label" %>
+        <%= form.select :target_yard_zone_id, options_for_select(@yard_zones.map { |zone| ["#{zone.yard.name} / #{zone.name}", zone.id] }, yard_rule.target_yard_zone_id), { include_blank: "Select target zone" }, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-4 mb-3">
+        <%= form.label :code, class: "form-label" %>
+        <%= form.text_field :code, class: "form-control form-control-sm", placeholder: "YR-001" %>
+      </div>
+      <div class="col-md-4 mb-3">
+        <%= form.label :priority, class: "form-label" %>
+        <%= form.number_field :priority, class: "form-control form-control-sm", min: 0 %>
+      </div>
+      <div class="col-md-4 mb-3">
+        <%= form.label :active, class: "form-label" %>
+        <%= form.select :active, [["Active", true], ["Inactive", false]], {}, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-6 mb-3">
+        <%= form.label :storage_constraint, class: "form-label" %>
+        <%= form.text_field :storage_constraint, class: "form-control form-control-sm", placeholder: "covered_only" %>
+      </div>
+      <div class="col-md-6 mb-3">
+        <%= form.label :vehicle_model_code, class: "form-label" %>
+        <%= form.text_field :vehicle_model_code, class: "form-control form-control-sm", placeholder: "TIGGO8" %>
+      </div>
+      <div class="col-md-6 mb-3">
+        <%= form.label :vehicle_variant_code, class: "form-label" %>
+        <%= form.text_field :vehicle_variant_code, class: "form-control form-control-sm", placeholder: "TIGGO8-PREMIUM" %>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end mt-3">
+      <%= link_to master_data_yard_rules_path, class: "btn btn-light btn-sm me-2" do %>
+        <i class="ti ti-arrow-left me-1"></i>Cancel
+      <% end %>
+      <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+        <i class="ti ti-device-floppy me-1"></i>Save Rule
+      <% end %>
+    </div>
+  </div>
+  </div>
+<% end %>

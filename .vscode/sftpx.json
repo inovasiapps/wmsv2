@@ -1,0 +1,12 @@
+{
+  "name": "Maintenance",
+  "host": "103.197.188.31",
+  "protocol": "sftp",
+  "port": 22,
+  "username": "rafisma",
+  "privateKeyPath": "/Users/jaenalnurohman/Documents/application/key/bismillah_private.pem",
+  "passphrase": "B1smillah",
+  "remotePath": "/home/rafisma/maintenance/",
+  "uploadOnSave": true,
+  "useTempFile": false
+}

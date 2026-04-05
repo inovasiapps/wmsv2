@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html <%= @html_attributes || '' %>>
+
+<head>
+<%= render 'layouts/partials/title_meta', title: @title %>
+
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+
+<%= yield :styles %>
+
+<%= render 'layouts/partials/head_css' %>
+
+<%= javascript_importmap_tags %>
+</head>
+
+<body <%= @body_attributes || '' %>>
+
+<%= yield %>
+
+<%= yield :scripts %>
+
+</body>
+
+</html>

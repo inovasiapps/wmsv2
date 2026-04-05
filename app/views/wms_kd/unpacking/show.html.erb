@@ -1,0 +1,92 @@
+<%= render "layouts/partials/page_title", subtitle: "WMS KD / Inbound", title: @page_title %>
+
+<div class="row g-3 mb-3">
+  <% @summary_cards.each do |card| %>
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="text-muted fs-xxs text-uppercase mb-1"><%= card[:label] %></div>
+          <div class="fs-4 fw-bold"><%= card[:value] %></div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-4">
+    <div class="card h-100">
+      <div class="card-header border-light">
+        <h5 class="mb-0">Unpacking Locations</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom table-hover table-centered mb-0">
+          <thead class="bg-light bg-opacity-25">
+            <tr class="text-uppercase fs-xxs">
+              <th>Warehouse</th>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Capacity</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @location_rows.each do |row| %>
+              <tr>
+                <% row.each do |value| %>
+                  <td><%= value.presence || "-" %></td>
+                <% end %>
+              </tr>
+            <% end %>
+            <% if @location_rows.empty? %>
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">No unpacking locations available.</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8">
+    <div class="card h-100">
+      <div class="card-header border-light">
+        <div>
+          <h5 class="mb-1">Items Requiring Unpacking</h5>
+          <p class="text-muted mb-0">Receipt items flagged with <code>unpack_required</code> from inbound receiving.</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom table-hover table-centered mb-0">
+          <thead class="bg-light bg-opacity-25">
+            <tr class="text-uppercase fs-xxs">
+              <th>Receipt No</th>
+              <th>Case Mark</th>
+              <th>Part No</th>
+              <th>Part Name</th>
+              <th>Received</th>
+              <th>Damaged</th>
+              <th>QC Status</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @item_rows.each do |row| %>
+              <tr>
+                <% row.each do |value| %>
+                  <td><%= value.presence || "-" %></td>
+                <% end %>
+              </tr>
+            <% end %>
+            <% if @item_rows.empty? %>
+              <tr>
+                <td colspan="8" class="text-center text-muted py-4">No unpacking items found.</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

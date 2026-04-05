@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html <%= @html_attributes || '' %> class="<%= @html_class || '' %>">
+
+<head>
+  <%= render 'layouts/partials/title_meta', title: @title %>
+
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%= yield :styles %>
+
+  <%= render 'layouts/partials/head_css' %>
+
+  <%= javascript_importmap_tags %>
+</head>
+
+<body <%= @body_attributes || '' %>>
+
+<div class="wrapper">
+
+  <%= render 'layouts/partials/topbar' %>
+
+  <%= render 'layouts/partials/sidenav' %>
+
+  <div class="content-page">
+
+    <div class="container-fluid">
+      <%= yield %>
+    </div>
+
+    <%= render 'layouts/partials/footer' %>
+
+  </div>
+</div>
+
+<%= render 'layouts/partials/customizer' %>
+
+<%= render 'layouts/partials/footer_scripts' %>
+
+<%= yield :scripts %>
+
+</body>
+</html>

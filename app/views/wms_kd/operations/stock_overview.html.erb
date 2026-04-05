@@ -1,0 +1,93 @@
+<%= render "layouts/partials/page_title", subtitle: "WMS KD / Inventory", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header border-light d-flex justify-content-between align-items-center">
+        <div>
+          <h4 class="mb-1">Stock Overview</h4>
+          <p class="text-muted mb-0">Inventory snapshot per part, warehouse, location, case mark, dan lot.</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" type="button">
+          <i class="ti ti-download me-1"></i>
+          Export
+        </button>
+      </div>
+      <div class="card-body border-bottom">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Search</label>
+            <input class="form-control form-control-sm" placeholder="Part / case mark / lot" type="text" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Warehouse</label>
+            <select class="form-select form-select-sm">
+              <% @warehouse_options.each do |label, value| %>
+                <option value="<%= value %>"><%= label %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Location</label>
+            <select class="form-select form-select-sm">
+              <% @location_options.each do |label, value| %>
+                <option value="<%= value %>"><%= label %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select class="form-select form-select-sm">
+              <% @inventory_status_options.each do |label, value| %>
+                <option value="<%= value %>"><%= label %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Lot</label>
+            <input class="form-control form-control-sm" placeholder="L001" type="text" />
+          </div>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom table-hover table-centered mb-0">
+          <thead class="bg-light bg-opacity-25">
+            <tr class="text-uppercase fs-xxs">
+              <th>Part No</th>
+              <th>Part Name</th>
+              <th>Warehouse</th>
+              <th>Location</th>
+              <th>Case Mark</th>
+              <th>Lot</th>
+              <th>Avail</th>
+              <th>Hold</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @stock_rows.each do |row| %>
+              <tr>
+                <td class="fw-semibold"><%= row[:part_no] %></td>
+                <td><%= row[:part_name] %></td>
+                <td><%= row[:warehouse] %></td>
+                <td><%= row[:location] %></td>
+                <td><%= row[:case_mark] %></td>
+                <td><%= row[:lot_no] %></td>
+                <td><%= row[:qty_available] %></td>
+                <td><%= row[:qty_hold] %></td>
+                <td class="text-center">
+                  <div class="d-flex justify-content-center gap-1">
+                    <button class="btn btn-default btn-icon btn-sm" type="button" title="View Detail"><i class="ti ti-eye fs-lg"></i></button>
+                    <button class="btn btn-default btn-icon btn-sm" type="button" title="Move"><i class="ti ti-arrows-move fs-lg"></i></button>
+                    <button class="btn btn-default btn-icon btn-sm" type="button" title="Adjust"><i class="ti ti-adjustments fs-lg"></i></button>
+                    <button class="btn btn-default btn-icon btn-sm" type="button" title="Block"><i class="ti ti-lock fs-lg"></i></button>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

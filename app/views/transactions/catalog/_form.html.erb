@@ -1,0 +1,49 @@
+<%= form_with model: @record, url: @record.persisted? ? resource_path(@record) : collection_path, class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+      <% if @record.errors.any? %>
+        <div class="alert alert-danger">
+          <strong>Please fix the following:</strong>
+          <ul class="mb-0 mt-2">
+            <% @record.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row">
+        <% form_fields.each do |field| %>
+          <div class="col-md-6 mb-3">
+            <%= form.label field[:key], field[:label] || field[:key].to_s.humanize, class: "form-label" %>
+            <% case field[:type] %>
+            <% when :textarea %>
+              <%= form.text_area field[:key], class: "form-control form-control-sm", rows: 3 %>
+            <% when :select %>
+              <%= form.select field[:key], field_collection(field), { prompt: field[:prompt] }, class: "form-select form-select-sm" %>
+            <% when :number %>
+              <%= form.number_field field[:key], class: "form-control form-control-sm", step: field[:step] || "1" %>
+            <% when :date %>
+              <%= form.date_field field[:key], class: "form-control form-control-sm" %>
+            <% when :datetime_local %>
+              <%= form.datetime_local_field field[:key], class: "form-control form-control-sm" %>
+            <% else %>
+              <%= form.text_field field[:key], class: "form-control form-control-sm" %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <%= link_to collection_path, class: "btn btn-light btn-sm me-2" do %>
+          <i class="ti ti-arrow-left me-1"></i>
+          Cancel
+        <% end %>
+        <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+          <i class="ti ti-device-floppy me-1"></i>
+          Save <%= resource_label %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

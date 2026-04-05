@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- UNIQUE_TEST_MARKER_FOR_VERIFICATION_12345 -->
+<html>
+  <head>
+    <title><%= content_for(:title) || "Rafisma" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Rafisma">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    
+    <%# Include import-mapped JavaScript for other libraries %>
+    <%= javascript_importmap_tags %>
+
+    <%# Bundle JS (esbuild). Keep in head so Turbo preserves it across visits. %>
+    <%# Use build mtime for stable cache-busting in development %>
+    <% bundle_path = "/builds/dashboard_analytics.js" %>
+    <% bundle_css_path = "/builds/dashboard_analytics.css" %>
+    <% if Rails.env.development? %>
+      <% bundle_file = Rails.root.join("public/builds/dashboard_analytics.js") %>
+      <% bundle_css_file = Rails.root.join("public/builds/dashboard_analytics.css") %>
+      <% if File.exist?(bundle_file) %>
+        <% bundle_path = "#{bundle_path}?v=#{File.mtime(bundle_file).to_i}" %>
+      <% end %>
+      <% if File.exist?(bundle_css_file) %>
+        <% bundle_css_path = "#{bundle_css_path}?v=#{File.mtime(bundle_css_file).to_i}" %>
+      <% end %>
+    <% end %>
+    <link rel="stylesheet" href="<%= bundle_css_path %>" data-turbo-track="reload">
+    <script type="module" src="<%= bundle_path %>" data-turbo-track="reload" defer></script>
+
+    <%= yield :styles %>
+
+    <%= render 'layouts/partials/head_css' %>
+  </head>
+
+  <body>
+    <div class="wrapper">
+      <%- flash.each do |name, msg| -%>
+        <%# Flash messages will be converted to Toast by JavaScript below %>
+        <div id="flash-<%= name %>" data-flash="true" data-type="<%= name == 'notice' ? 'success' : 'error' %>" data-message="<%= msg %>" style="display: none;"></div>
+      <%- end -%>
+      <%= render 'layouts/partials/topbar' %>
+      <%= render 'layouts/partials/sidenav' %>
+
+      <div class="content-page">
+        <div class="container-fluid">
+          <%= yield %>
+        </div>
+
+        <%= render 'layouts/partials/footer' %>
+      </div>
+    </div>
+
+    <%= render 'layouts/partials/customizer' %>
+    <%= render 'layouts/partials/footer_scripts' %>
+
+    <%# Toast and Alert Notifications %>
+    <script src="/builds/sweetalert2.min.js"></script>
+    <script id="ui-toast-helpers" data-turbo-permanent>
+    const initFlashToasts = () => {
+        document.querySelectorAll('[data-flash="true"]').forEach(el => {
+            const type = el.dataset.type || 'info';
+            const message = el.dataset.message || '';
+            setTimeout(() => {
+                if (typeof Toast !== 'undefined') {
+                    Toast[type]?.(message);
+                } else if (typeof Swal !== 'undefined') {
+                    const icons = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: icons[type] || 'info',
+                        title: message,
+                        showConfirmButton: false,
+                        timer: 4000,
+                        timerProgressBar: true
+                    });
+                }
+            }, 100);
+        });
+    };
+
+    document.addEventListener('turbo:load', initFlashToasts);
+    if (!window.Turbo || !window.Turbo.session?.drive) {
+        document.addEventListener('DOMContentLoaded', initFlashToasts);
+    }
+
+    window.showToast = window.showToast || ((msg, type = 'success', dur = 3000) => {
+        if (typeof Toast !== 'undefined') {
+            Toast[type]?.(msg, dur);
+        } else if (typeof Swal !== 'undefined') {
+            const icons = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+            Swal.fire({ toast: true, position: 'top-end', icon: icons[type]||'info', title: msg, showConfirmButton: false, timer: dur, timerProgressBar: true });
+        }
+    });
+    window.showAlert = window.showAlert || ((title, text, type = 'info') => {
+        if (typeof Swal !== 'undefined') {
+            const icons = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+            Swal.fire({ title, text, icon: icons[type]||'info', confirmButtonText: 'OK' });
+        }
+    });
+    </script>
+
+    <%= yield :scripts %>
+  </body>
+</html>

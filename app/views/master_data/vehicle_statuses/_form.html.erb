@@ -1,0 +1,14 @@
+<%= form_with model: @vehicle_status, class: "needs-validation", local: true do |form| %>
+  <div class="card"><div class="card-body">
+    <% if @vehicle_status.errors.any? %><div class="alert alert-danger"><strong>Please fix the following:</strong><ul class="mb-0 mt-2"><% @vehicle_status.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div><% end %>
+    <div class="row">
+      <div class="col-md-4 mb-3"><%= form.label :code, class: "form-label" %><%= form.text_field :code, class: "form-control form-control-sm" %></div>
+      <div class="col-md-4 mb-3"><%= form.label :name, class: "form-label" %><%= form.text_field :name, class: "form-control form-control-sm" %></div>
+      <div class="col-md-4 mb-3"><%= form.label :sequence_no, class: "form-label" %><%= form.number_field :sequence_no, class: "form-control form-control-sm" %></div>
+      <div class="col-md-6 mb-3"><%= form.label :category, class: "form-label" %><%= form.text_field :category, class: "form-control form-control-sm" %></div>
+      <div class="col-md-6 mb-3"><%= form.label :category_code, class: "form-label" %><%= form.text_field :category_code, class: "form-control form-control-sm" %></div>
+      <div class="col-md-4 mb-3"><%= form.label :active, class: "form-label" %><%= form.select :active, [["Active", true], ["Inactive", false]], {}, class: "form-select form-select-sm" %></div>
+    </div>
+    <div class="d-flex justify-content-end mt-3"><%= link_to master_data_vehicle_statuses_path, class: "btn btn-light btn-sm me-2" do %><i class="ti ti-arrow-left me-1"></i>Cancel<% end %><%= form.button type: "submit", class: "btn btn-primary btn-sm" do %><i class="ti ti-device-floppy me-1"></i>Save Vehicle Status<% end %></div>
+  </div></div>
+<% end %>

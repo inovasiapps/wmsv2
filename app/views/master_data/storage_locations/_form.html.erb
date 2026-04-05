@@ -1,0 +1,72 @@
+<%= form_with model: [:master_data, storage_location], class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+      <% if storage_location.errors.any? %>
+        <div class="alert alert-danger">
+          <strong>Please fix the following:</strong>
+          <ul class="mb-0 mt-2">
+            <% storage_location.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= form.label :warehouse_id, "Warehouse", class: "form-label" %>
+          <%= form.collection_select :warehouse_id, warehouses, :id, :name, { prompt: "Select warehouse" }, class: "form-select form-select-sm" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :code, class: "form-label" %>
+          <%= form.text_field :code, class: "form-control form-control-sm", placeholder: "EXT-TR-01" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :name, class: "form-label" %>
+          <%= form.text_field :name, class: "form-control form-control-sm", placeholder: "Ext Transit 01" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :location_type, "Type", class: "form-label" %>
+          <%= form.select :location_type, StorageLocation::LOCATION_TYPES.map { |item| [item.humanize, item] }, {}, class: "form-select form-select-sm" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :active, class: "form-label" %>
+          <%= form.select :active, [["Active", true], ["Inactive", false]], {}, class: "form-select form-select-sm" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :rack_no, class: "form-label" %>
+          <%= form.text_field :rack_no, class: "form-control form-control-sm", placeholder: "R01" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :row_no, class: "form-label" %>
+          <%= form.text_field :row_no, class: "form-control form-control-sm", placeholder: "A" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :level_no, class: "form-label" %>
+          <%= form.text_field :level_no, class: "form-control form-control-sm", placeholder: "1" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :bin_type, class: "form-label" %>
+          <%= form.text_field :bin_type, class: "form-control form-control-sm", placeholder: "pallet" %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :capacity_qty, class: "form-label" %>
+          <%= form.number_field :capacity_qty, class: "form-control form-control-sm", min: 0, step: 1 %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :capacity_volume, class: "form-label" %>
+          <%= form.number_field :capacity_volume, class: "form-control form-control-sm", min: 0, step: :any %>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <%= link_to master_data_storage_locations_path, class: "btn btn-light btn-sm me-2" do %>
+          <i class="ti ti-arrow-left me-1"></i>Cancel
+        <% end %>
+        <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+          <i class="ti ti-device-floppy me-1"></i>Save Location
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

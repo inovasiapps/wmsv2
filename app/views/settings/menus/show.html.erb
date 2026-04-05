@@ -1,0 +1,33 @@
+<%= render 'layouts/partials/page_title', subtitle: t('admin.menus.subtitle'), title: t('admin.menus.menu_details') %>
+
+<div class="row">
+  <div class="col-12 col-xl-8">
+    <div class="card detail-card">
+      <% status_label = @menu.respond_to?(:is_visible) ? (@menu.is_visible? ? t('common.active') : t('common.inactive')) : (@menu.status.to_i == 1 ? t('common.active') : t('common.inactive')) %>
+      <%= render "shared/detail_header",
+                 title: (@menu.respond_to?(:display_label) ? @menu.display_label : (@menu.name || @menu.label)),
+                 subtitle: (@menu.respond_to?(:route_path) ? (@menu.route_path || t("admin.menus.empty_value")) : (@menu.path || @menu.route || t("admin.menus.empty_value"))),
+                 badges: [
+                   content_tag(:span, status_label, class: "badge badge-soft-#{status_label == t('common.active') ? 'success' : 'danger'} fs-xxs")
+                 ],
+                 edit_path: edit_settings_menu_path(@menu),
+                 back_path: settings_menus_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: t("admin.menus.menu_name"), value: (@menu.respond_to?(:display_label) ? @menu.display_label : (@menu.name || @menu.label)) },
+                     { label: t("admin.menus.path"), value: (@menu.respond_to?(:route_path) ? (@menu.route_path || t("admin.menus.empty_value")) : (@menu.path || @menu.route || t("admin.menus.empty_value"))) },
+                     { label: t("admin.menus.parent"), value: (@menu.parent&.respond_to?(:display_label) ? @menu.parent&.display_label : (@menu.parent&.name || t("admin.menus.no_parent"))) },
+                     { label: t("admin.users.status"), value: status_label }
+                   ] %>
+
+        <div class="detail-section">
+          <div class="detail-item">
+            <div class="detail-label"><%= t("admin.menus.visibility_help") %></div>
+            <div class="detail-value"><%= t("admin.menus.visibility_help") %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

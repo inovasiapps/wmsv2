@@ -1,0 +1,27 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12 col-xxl-9">
+    <div class="card detail-card">
+      <%= render "shared/detail_header",
+                 title: @rfid_tag.epc_code,
+                 subtitle: "RFID tag",
+                 badges: [
+                   content_tag(:span, @rfid_tag.status.humanize, class: "badge badge-soft-#{@rfid_tag.active? ? 'success' : 'secondary'} fs-xxs")
+                 ],
+                 edit_path: edit_master_data_rfid_tag_path(@rfid_tag),
+                 back_path: master_data_rfid_tags_path %>
+      <div class="card-body">
+        <%= render "shared/detail_fields",
+                   fields: [
+                     { label: "EPC Code", value: @rfid_tag.epc_code },
+                     { label: "Tag Code", value: @rfid_tag.tag_code.presence || "-" },
+                     { label: "Tag Type", value: @rfid_tag.tag_type.to_s.humanize.presence || "-" },
+                     { label: "Status", value: @rfid_tag.status.humanize },
+                     { label: "Activated At", value: (@rfid_tag.activated_at.present? ? l(@rfid_tag.activated_at, format: :short) : "-") },
+                     { label: "Deactivated At", value: (@rfid_tag.deactivated_at.present? ? l(@rfid_tag.deactivated_at, format: :short) : "-") }
+                   ] %>
+      </div>
+    </div>
+  </div>
+</div>

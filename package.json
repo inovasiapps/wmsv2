@@ -1,0 +1,18 @@
+{
+  "name": "rafisma-js",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild app/javascript/dashboard_analytics.js --bundle --outfile=public/builds/dashboard_analytics.js --sourcemap",
+    "watch": "esbuild app/javascript/dashboard_analytics.js --bundle --outfile=public/builds/dashboard_analytics.js --sourcemap --watch"
+  },
+  "dependencies": {
+    "apexcharts": "latest",
+    "bootstrap": "latest",
+    "esbuild": "latest",
+    "jquery": "latest",
+    "jsvectormap": "latest",
+    "simplebar": "latest",
+    "tom-select": "^2.5.2"
+  }
+}

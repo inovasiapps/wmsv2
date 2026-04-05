@@ -1,0 +1,83 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light index-toolbar">
+        <div class="app-search index-toolbar-search">
+          <input class="form-control form-control-sm" data-table-search="" placeholder="Search yard zone" type="search" style="width: 320px;" />
+          <i class="ti ti-search app-search-icon text-muted"></i>
+        </div>
+
+        <div class="index-toolbar-actions">
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="ti ti-download me-1"></i>
+              Export
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><button class="dropdown-item" type="button"><i class="ti ti-file-spreadsheet me-2"></i>Export Excel</button></li>
+              <li><button class="dropdown-item" type="button"><i class="ti ti-file-type-pdf me-2"></i>Export PDF</button></li>
+            </ul>
+          </div>
+          <button class="btn btn-light btn-sm" type="button">
+            <i class="ti ti-book me-1"></i>
+            User Manual
+          </button>
+          <%= link_to new_master_data_yard_zone_path, class: "btn btn-primary btn-sm" do %>
+            <i class="ti ti-plus me-1"></i>
+            Add Zone
+          <% end %>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="ps-3" style="width: 1%"><input class="form-check-input form-check-input-light fs-14 mt-0" data-table-select-all="" type="checkbox" /></th>
+              <th class="text-center" data-table-sort="" style="width: 72px; white-space: nowrap;">No</th>
+              <th data-table-sort="">Yard</th>
+              <th data-table-sort="">Code</th>
+              <th data-table-sort="">Name</th>
+              <th data-table-sort="">Type</th>
+              <th data-table-sort="">Capacity</th>
+              <th data-table-sort="">Status</th>
+              <th class="text-center" style="width: 1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @yard_zones.each_with_index do |yard_zone, index| %>
+              <tr>
+                <td class="ps-3"><input class="form-check-input form-check-input-light fs-14 mt-0" name="yard_zone_ids[]" type="checkbox" value="<%= yard_zone.id %>" /></td>
+                <td class="text-center"><%= index + 1 %></td>
+                <td><%= yard_zone.yard.name %></td>
+                <td><span class="fw-semibold"><%= yard_zone.code %></span></td>
+                <td><h5 class="fs-base mb-0"><%= link_to yard_zone.name, master_data_yard_zone_path(yard_zone), class: "link-reset" %></h5></td>
+                <td><span class="badge badge-soft-info fs-xxs"><%= yard_zone.zone_type.to_s.humanize %></span></td>
+                <td><%= yard_zone.capacity %></td>
+                <td><span class="badge badge-soft-<%= yard_zone.active? ? 'success' : 'danger' %> fs-xxs"><%= yard_zone.status.humanize %></span></td>
+                <td><div class="d-flex justify-content-center gap-1"><%= link_to master_data_yard_zone_path(yard_zone), class: "btn btn-default btn-icon btn-sm" do %><i class="ti ti-eye fs-lg"></i><% end %><%= link_to edit_master_data_yard_zone_path(yard_zone), class: "btn btn-default btn-icon btn-sm" do %><i class="ti ti-edit fs-lg"></i><% end %></div></td>
+              </tr>
+            <% end %>
+            <% if @yard_zones.empty? %><tr><td colspan="9" class="text-center text-muted py-4">No yard zones found.</td></tr><% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer border-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="me-2 fw-semibold">Rows:</span>
+          <select class="form-select form-select-sm" data-table-set-rows-per-page="" style="width: auto;">
+            <option value="5">5</option>
+            <option selected value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <div data-table-pagination-info=""></div>
+        <div data-table-pagination=""></div>
+      </div>
+    </div>
+  </div>
+</div>

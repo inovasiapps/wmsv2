@@ -1,0 +1,46 @@
+<%= render "layouts/partials/page_title", subtitle: "Master Data", title: @page_title %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light index-toolbar">
+        <div class="app-search index-toolbar-search">
+          <input class="form-control form-control-sm" data-table-search="" placeholder="Search vehicle status" type="search" style="width: 320px;" />
+          <i class="ti ti-search app-search-icon text-muted"></i>
+        </div>
+        <div class="index-toolbar-actions">
+          <%= link_to new_master_data_vehicle_status_path, class: "btn btn-primary btn-sm" do %><i class="ti ti-plus me-1"></i>Add Vehicle Status<% end %>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="text-center" style="width: 72px;">No</th>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Sequence</th>
+              <th>Status</th>
+              <th class="text-center" style="width: 1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @vehicle_statuses.each_with_index do |vehicle_status, index| %>
+              <tr>
+                <td class="text-center"><%= index + 1 %></td>
+                <td><%= link_to vehicle_status.code.presence || "-", master_data_vehicle_status_path(vehicle_status), class: "fw-semibold link-reset" %></td>
+                <td><%= vehicle_status.name.presence || "-" %></td>
+                <td><%= vehicle_status.category.presence || vehicle_status.category_code.presence || "-" %></td>
+                <td><%= vehicle_status.sequence_no.presence || "-" %></td>
+                <td><%= vehicle_status.active? ? "Active" : "Inactive" %></td>
+                <td><div class="d-flex justify-content-center gap-1"><%= link_to master_data_vehicle_status_path(vehicle_status), class: "btn btn-default btn-icon btn-sm" do %><i class="ti ti-eye fs-lg"></i><% end %><%= link_to edit_master_data_vehicle_status_path(vehicle_status), class: "btn btn-default btn-icon btn-sm" do %><i class="ti ti-edit fs-lg"></i><% end %></div></td>
+              </tr>
+            <% end %>
+            <% if @vehicle_statuses.empty? %><tr><td colspan="7" class="text-center text-muted py-4">No vehicle statuses found.</td></tr><% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

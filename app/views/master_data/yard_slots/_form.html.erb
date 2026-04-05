@@ -1,0 +1,54 @@
+<%= form_with model: [:master_data, yard_slot], class: "needs-validation", local: true do |form| %>
+  <div class="card">
+    <div class="card-body">
+    <% if yard_slot.errors.any? %>
+      <div class="alert alert-danger">
+        <strong>Please fix the following:</strong>
+        <ul class="mb-0 mt-2">
+          <% yard_slot.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <%= form.label :yard_zone_id, "Yard Zone", class: "form-label" %>
+        <%= form.select :yard_zone_id, options_from_collection_for_select(@yard_zones, :id, :name, yard_slot.yard_zone_id), { include_blank: "Select yard zone" }, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-3 mb-3">
+        <%= form.label :slot_code, "Slot Code", class: "form-label" %>
+        <%= form.text_field :slot_code, class: "form-control form-control-sm", placeholder: "SLOT-A1-01" %>
+      </div>
+      <div class="col-md-3 mb-3">
+        <%= form.label :capacity_unit, class: "form-label" %>
+        <%= form.number_field :capacity_unit, class: "form-control form-control-sm", min: 0 %>
+      </div>
+      <div class="col-md-3 mb-3">
+        <%= form.label :row_no, class: "form-label" %>
+        <%= form.text_field :row_no, class: "form-control form-control-sm", placeholder: "A1" %>
+      </div>
+      <div class="col-md-3 mb-3">
+        <%= form.label :column_no, "Column No", class: "form-label" %>
+        <%= form.text_field :column_no, class: "form-control form-control-sm", placeholder: "01" %>
+      </div>
+      <div class="col-md-3 mb-3">
+        <%= form.label :active, class: "form-label" %>
+        <%= form.select :active, [["Active", true], ["Inactive", false]], {}, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-3 mb-3">
+        <%= form.label :occupancy_status, class: "form-label" %>
+        <%= form.select :occupancy_status, YardSlot::OCCUPANCY_STATUSES.map { |item| [item.humanize, item] }, {}, class: "form-select form-select-sm" %>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end mt-3">
+      <%= link_to master_data_yard_slots_path, class: "btn btn-light btn-sm me-2" do %>
+        <i class="ti ti-arrow-left me-1"></i>Cancel
+      <% end %>
+      <%= form.button type: "submit", class: "btn btn-primary btn-sm" do %>
+        <i class="ti ti-device-floppy me-1"></i>Save Slot
+      <% end %>
+    </div>
+  </div>
+  </div>
+<% end %>

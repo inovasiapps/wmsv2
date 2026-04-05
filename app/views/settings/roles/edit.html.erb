@@ -1,0 +1,199 @@
+<%= render "layouts/partials/page_title", subtitle: t("admin.roles.subtitle"), title: "#{t('admin.roles.edit_role')} (#{@role.name})" %>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div>
+          <h4 class="mb-1"><%= t("admin.roles.update_your_role") %></h4>
+          <p class="text-muted mb-0"><%= t("admin.roles.manage_role_data") %></p>
+        </div>
+        <%= link_to settings_roles_path, class: "btn btn-secondary btn-sm" do %>
+          <i class="ti ti-arrow-left me-1"></i>
+          <%= t("common.back") %>
+        <% end %>
+      </div>
+      <div class="card-body">
+        <ul class="nav nav-tabs nav-bordered mb-4" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#role-data" role="tab"><%= t("admin.roles.role_data") %></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#role-access" role="tab"><%= t("admin.roles.role_accesses") %></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#role-members" role="tab"><%= t("admin.roles.role_members") %></a>
+          </li>
+        </ul>
+
+        <%= form_with model: [:settings, @role], class: 'needs-validation', local: true do |form| %>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="role-data" role="tabpanel">
+              <div class="row">
+                <div class="col-12 col-xxl-8">
+                  <%= render 'form', form: form %>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="role-access" role="tabpanel">
+              <% menu_sections = @menu_sections || [] %>
+              <div class="accordion" id="role-access-accordion">
+                <% if menu_sections.any? %>
+                  <% menu_sections.each_with_index do |section, idx| %>
+                    <% section_id = "role-access-section-#{section.id || idx}" %>
+                    <div class="accordion-item mb-2">
+                      <h2 class="accordion-header" id="<%= "#{section_id}-heading" %>">
+                        <button class="accordion-button <%= idx == 0 ? '' : 'collapsed' %>" type="button" data-bs-toggle="collapse" data-bs-target="#<%= section_id %>" aria-expanded="<%= idx == 0 %>" aria-controls="<%= section_id %>">
+                          <%= section.display_label || section.name || t("admin.roles.menu") %>
+                        </button>
+                      </h2>
+                      <div id="<%= section_id %>" class="accordion-collapse collapse <%= idx == 0 ? 'show' : '' %>" aria-labelledby="<%= "#{section_id}-heading" %>" data-bs-parent="#role-access-accordion">
+                        <div class="accordion-body">
+                          <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle mb-0">
+                              <thead class="bg-light">
+                                <tr class="text-uppercase fs-xxs">
+                                  <th style="width: 35%"><%= t("admin.roles.sub_menu") %></th>
+                                  <th class="text-center"><%= t("admin.roles.menu") %></th>
+                                  <th class="text-center"><%= t("admin.roles.index_action") %></th>
+                                  <th class="text-center"><%= t("common.show") %></th>
+                                  <th class="text-center"><%= t("admin.roles.create_action") %></th>
+                                  <th class="text-center"><%= t("admin.roles.update_action") %></th>
+                                  <th class="text-center"><%= t("common.delete") %></th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <% items = [section] + section.children.ordered %>
+                                <% items.each do |item| %>
+                                  <% resource = item.access_resource_key %>
+                                  <% access = @access_map[resource] if defined?(@access_map) %>
+                                  <% menu_checked = @role.role_menu_accesses.any? { |m| m.menu_id == item.id && m.visible } %>
+                                  <tr>
+                                    <td class="text-muted"><%= item.display_label || item.name || t("admin.roles.empty_value") %></td>
+                                    <td class="text-center">
+                                      <%= check_box_tag "role[role_menu_accesses][#{item.id}]", "1", menu_checked, class: "form-check-input", data: { menu_checkbox: true, menu_id: item.id } %>
+                                    </td>
+                                    <td class="text-center">
+                                      <% if resource.present? %>
+                                        <%= check_box_tag "role[role_accesses][#{resource}][index]", "1", access&.can_index, class: "form-check-input" %>
+                                      <% else %>
+                                        <span class="text-muted"><%= t("admin.roles.empty_value") %></span>
+                                      <% end %>
+                                    </td>
+                                    <td class="text-center">
+                                      <% if resource.present? %>
+                                        <%= check_box_tag "role[role_accesses][#{resource}][show]", "1", access&.can_show, class: "form-check-input" %>
+                                      <% else %>
+                                        <span class="text-muted"><%= t("admin.roles.empty_value") %></span>
+                                      <% end %>
+                                    </td>
+                                    <td class="text-center">
+                                      <% if resource.present? %>
+                                        <%= check_box_tag "role[role_accesses][#{resource}][create]", "1", access&.can_create, class: "form-check-input" %>
+                                      <% else %>
+                                        <span class="text-muted"><%= t("admin.roles.empty_value") %></span>
+                                      <% end %>
+                                    </td>
+                                    <td class="text-center">
+                                      <% if resource.present? %>
+                                        <%= check_box_tag "role[role_accesses][#{resource}][update]", "1", access&.can_update, class: "form-check-input" %>
+                                      <% else %>
+                                        <span class="text-muted"><%= t("admin.roles.empty_value") %></span>
+                                      <% end %>
+                                    </td>
+                                    <td class="text-center">
+                                      <% if resource.present? %>
+                                        <%= check_box_tag "role[role_accesses][#{resource}][destroy]", "1", access&.can_destroy, class: "form-check-input" %>
+                                      <% else %>
+                                        <span class="text-muted"><%= t("admin.roles.empty_value") %></span>
+                                      <% end %>
+                                    </td>
+                                  </tr>
+                                <% end %>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                <% else %>
+                  <div class="text-muted"><%= t("admin.roles.no_menus_configured") %></div>
+                <% end %>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="role-members" role="tabpanel">
+              <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                  <thead class="bg-light">
+                    <tr class="text-uppercase fs-xxs">
+                      <th><%= t("admin.roles.member_name") %></th>
+                      <th><%= t("admin.roles.member_email") %></th>
+                      <th><%= t("admin.roles.member_status") %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if @role.users.any? %>
+                      <% @role.users.each do |user| %>
+                        <tr>
+                          <td><%= user.name.presence || t("admin.roles.empty_value") %></td>
+                          <td><%= user.email %></td>
+                          <td>
+                            <span class="badge badge-soft-<%= user.active? ? 'success' : 'danger' %> fs-xxs">
+                              <%= user.status.to_s.humanize.presence || t("admin.roles.empty_value") %>
+                            </span>
+                          </td>
+                        </tr>
+                      <% end %>
+                    <% else %>
+                      <tr>
+                        <td colspan="3" class="text-muted"><%= t("admin.roles.no_members_assigned") %></td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4">
+            <%= link_to t("common.cancel"), settings_roles_path, class: "btn btn-light btn-sm me-2" %>
+            <%= form.button type: 'submit', class: 'btn btn-primary btn-sm' do %>
+              <i class="ti ti-device-floppy me-1"></i>
+              <%= t("admin.roles.save_role") %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% content_for :scripts do %>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const checkboxes = document.querySelectorAll("[data-menu-checkbox]")
+      checkboxes.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          if (!cb.checked) return
+          const menuId = cb.dataset.menuId
+          if (!menuId) return
+          const parentRow = cb.closest("tr")
+          if (!parentRow) return
+          const parentTable = parentRow.closest("table")
+          if (!parentTable) return
+          const parentAccordion = parentTable.closest(".accordion-item")
+          if (!parentAccordion) return
+
+          // If this is a child menu, ensure its parent (accordion header) is checked
+          const headerCheckbox = parentAccordion.querySelector("[data-menu-checkbox]")
+          if (headerCheckbox && headerCheckbox !== cb) {
+            headerCheckbox.checked = true
+          }
+        })
+      })
+    })
+  </script>
+<% end %>

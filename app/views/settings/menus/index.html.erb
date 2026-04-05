@@ -1,0 +1,166 @@
+<%= render 'layouts/partials/page_title', subtitle: t('admin.menus.subtitle'), title: t('admin.menus.title') %>
+
+<div class="row">
+  <div class="col-12">
+    <%= form_with url: bulk_destroy_settings_menus_path, method: :delete, local: true do %>
+    <div class="card" data-table="" data-table-rows-per-page="10">
+      <div class="card-header border-light d-flex index-toolbar">
+        <div class="index-toolbar-start">
+          <div class="app-search index-toolbar-search">
+            <input class="form-control form-control-sm" data-table-search="" placeholder="<%= t('admin.menus.search_menus') %>" type="search" style="width: 200px;" />
+            <i class="ti ti-search app-search-icon text-muted"></i>
+          </div>
+          <button class="btn btn-danger btn-sm d-none" id="menus-bulk-delete" type="button"><%= t("common.delete") %></button>
+        </div>
+        <div class="index-toolbar-actions">
+          <%= link_to new_settings_menu_path, class: 'btn btn-primary btn-sm' do %>
+            <i class="ti ti-plus me-1"></i>
+            <%= t("admin.menus.add_menu") %>
+          <% end %>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom table-centered table-select table-hover w-100 mb-0">
+          <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+            <tr class="text-uppercase fs-xxs">
+              <th class="ps-3" style="width: 1%">
+                <input class="form-check-input form-check-input-light fs-14 mt-0" data-table-select-all="" type="checkbox" />
+              </th>
+              <th class="text-center" data-table-sort="" style="width: 72px; white-space: nowrap;">No</th>
+              <th data-table-sort=""><%= t("admin.menus.menu_name") %></th>
+              <th data-table-sort=""><%= t("admin.menus.path") %></th>
+              <th data-table-sort=""><%= t("admin.menus.parent") %></th>
+              <th data-table-sort=""><%= t("admin.users.status") %></th>
+              <th class="text-center" style="width: 1%"><%= t("common.actions") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @menus.each_with_index do |menu, index| %>
+              <tr>
+                <td class="ps-3">
+                  <input class="form-check-input form-check-input-light fs-14 mt-0" type="checkbox" name="menu_ids[]" value="<%= menu.id %>" />
+                </td>
+                <td class="text-center"><%= index + 1 %></td>
+                <td>
+                  <h5 class="fs-base mb-0">
+                    <%= link_to(menu.respond_to?(:display_label) ? menu.display_label : (menu.name || menu.label), settings_menu_path(menu), class: 'link-reset') %>
+                  </h5>
+                </td>
+                <td class="text-muted"><%= menu.respond_to?(:route_path) ? (menu.route_path || t("admin.menus.empty_value")) : (menu.path || menu.route || t("admin.menus.empty_value")) %></td>
+                <td class="text-muted"><%= menu.parent&.respond_to?(:display_label) ? menu.parent&.display_label : (menu.parent&.name || t("admin.menus.no_parent")) %></td>
+                <td>
+                  <% status_label = menu.respond_to?(:is_visible) ? (menu.is_visible? ? t('common.active') : t('common.inactive')) : (menu.status.to_i == 1 ? t('common.active') : t('common.inactive')) %>
+                  <span class="badge badge-soft-primary fs-xxs"><%= status_label %></span>
+                </td>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <%= link_to settings_menu_path(menu), class: 'btn btn-default btn-icon btn-sm' do %>
+                      <i class="ti ti-eye fs-lg"></i>
+                    <% end %>
+                    <%= link_to edit_settings_menu_path(menu), class: 'btn btn-default btn-icon btn-sm' do %>
+                      <i class="ti ti-edit fs-lg"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer border-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="me-2 fw-semibold"><%= t("common.rows") %>:</span>
+          <select class="form-select form-select-sm" data-table-set-rows-per-page="" style="width: auto;">
+            <option value="5">5</option>
+            <option selected value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <div data-table-pagination-info=""></div>
+        <div data-table-pagination=""></div>
+      </div>
+    </div>
+    <% end %>
+  </div>
+</div>
+
+<div aria-hidden="true" class="modal fade" id="menus-bulk-delete-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><%= t("common.confirm_delete") %></h5>
+        <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0"><%= t("admin.menus.delete_selected_menus") %></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" data-bs-dismiss="modal" type="button"><%= t("common.cancel") %></button>
+        <button class="btn btn-danger" id="menus-bulk-confirm" type="button"><%= t("common.delete") %></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% content_for :scripts do %>
+  <script>
+    (() => {
+    const initMenusBulkDelete = (tries = 10) => {
+      const bulkDeleteButton = document.getElementById("menus-bulk-delete")
+      const bulkModalEl = document.getElementById("menus-bulk-delete-modal")
+      const bulkConfirmButton = document.getElementById("menus-bulk-confirm")
+      const bulkForm = document.querySelector('form[action$="settings/menus/bulk_destroy"]')
+      const selectAll = document.querySelector('[data-table-select-all]')
+
+      const updateBulkButton = () => {
+        if (!bulkDeleteButton) return
+        const anyChecked = Array.from(document.querySelectorAll('input[name="menu_ids[]"]'))
+          .some((cb) => cb.checked)
+        bulkDeleteButton.classList.toggle("d-none", !anyChecked)
+      }
+
+      document.querySelectorAll('input[name="menu_ids[]"]').forEach((cb) => {
+        cb.addEventListener("change", updateBulkButton)
+      })
+      if (selectAll) {
+        selectAll.addEventListener("change", () => {
+          const checked = selectAll.checked
+          document.querySelectorAll('input[name="menu_ids[]"]').forEach((cb) => {
+            cb.checked = checked
+          })
+          updateBulkButton()
+        })
+      }
+      updateBulkButton()
+
+      if (bulkDeleteButton && bulkModalEl && bulkConfirmButton && bulkForm) {
+        if (!window.bootstrap?.Modal) {
+          if (tries > 0) setTimeout(() => initMenusBulkDelete(tries - 1), 50)
+          return
+        }
+        const bulkModal = new window.bootstrap.Modal(bulkModalEl)
+        bulkDeleteButton.addEventListener("click", () => {
+          bulkModal.show()
+        })
+        bulkConfirmButton.addEventListener("click", () => {
+          if (document.activeElement) {
+            document.activeElement.blur()
+          }
+          bulkModal.hide()
+          if (typeof bulkForm.requestSubmit === "function") {
+            bulkForm.requestSubmit()
+          } else {
+            bulkForm.submit()
+          }
+        })
+      }
+    }
+
+    document.addEventListener("turbo:load", initMenusBulkDelete)
+    if (!window.Turbo || !window.Turbo.session?.drive) {
+      document.addEventListener("DOMContentLoaded", initMenusBulkDelete)
+    }
+    })()
+  </script>
+<% end %>
